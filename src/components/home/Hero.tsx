@@ -23,7 +23,7 @@ export function Hero() {
 
   return (
     // isMounted state-এর উপর ভিত্তি করে `mounted` ক্লাস যুক্ত করা হয়েছে
-    <section className={`w-full relative min-h-screen bg-[#F2F2F2] overflow-hidden flex flex-col ${isMounted ? 'mounted' : ''}`}>
+    <section className={`w-full relative  bg-[#F2F2F2] overflow-hidden flex flex-col ${isMounted ? 'mounted' : ''}`}>
       
       {/* ==================== Custom CSS for Animation ==================== */}
       <style jsx global>{`
@@ -128,7 +128,7 @@ export function Hero() {
       {/* ==================== BACKGROUND SHAPES & DECORATIONS (z-10) ==================== */}
       
       {/* Shape 1: মাঝখানের জিগজ্যাগ কালো লাইন (Animated Fire Line) */}
-      <div className="absolute inset-0 w-full h-full pointer-events-none z-10 mt-24">
+      <div className="absolute inset-0 w-full pointer-events-none z-10 mt-36">
         <div 
           className="w-full h-full bg-black opacity-100 relative"
           style={{
@@ -141,7 +141,7 @@ export function Hero() {
 
       {/* Shape 2: নিচের বাম পাশের কালো শেপ (Bottom Left Shape) */}
       <div 
-        className="absolute bottom-0 left-0 h-20 w-1/2 bg-[#111111] z-10 hidden lg:block" 
+        className="absolute bottom-0 left-0 h-20 w-1/2 bg-black z-10 hidden lg:block" 
         style={{ clipPath: "polygon(0 0, 75% 0, 100% 100%, 0% 100%)" }}
       >
         <div className="flex items-center gap-10 h-full px-12 text-gray-400/80">
@@ -156,17 +156,12 @@ export function Hero() {
         </div>
       </div>
 
-      {/* ==================== HEADER (z-40) ==================== */}
-      <div className="z-40 relative w-full">
-        <Header />
-      </div>
-
 
       {/* ==================== MAIN CONTENT (z-50) ==================== */}
-      <div className="relative z-50 flex flex-col lg:flex-row justify-between gap-10 max-w-7xl mx-auto pl-10 w-full mt-10">
+      <div className="relative z-10 flex flex-col lg:flex-row justify-between gap-10 max-w-7xl mx-auto pl-10 w-full">
 
         
-        <div className="flex flex-col space-y-6 text-purple-700 lg:w-1/2 lg:mt-0">
+        <div className="flex flex-col space-y-6 text-purple-700 lg:w-1/2 mt-10">
           {/* Futuristic Text */}
           <p 
             className="text-sm font-bold tracking-widest text-purple-600 uppercase fade-in-up text-futuristic animate-on-load"
@@ -222,7 +217,7 @@ export function Hero() {
       
         {/* Image - স্লাইড-আপ ক্লাস প্রয়োগ করা হয়েছে */}
         <div className="relative flex justify-end items-end">
-           <div className="relative w-full max-w-[675px] h-auto -mt-78 image-slide-up animate-on-load">
+           <div className="relative w-full max-w-[675px] h-auto -mt-66 image-slide-up animate-on-load">
               <Image
                 src={heroImg}
                 alt="Hero Image"

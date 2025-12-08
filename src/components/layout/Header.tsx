@@ -21,30 +21,30 @@ import logo from "../../../public/images/logo.png";
 const menuItems = [
   {
     title: "Home",
-    href: "/docs/primitives/alert-dialog",
+    href: "/",
     description:
       "A modal dialog that interrupts the user with important content and expects a response.",
   },
   {
     title: "About",
-    href: "/docs/primitives/hover-card",
+    href: "/about",
     description:
       "For sighted users to preview content available behind a link.",
   },
   {
     title: "Portfolio",
-    href: "/docs/primitives/scroll-area",
+    href: "/portfolio",
     description: "Visually or semantically separates content.",
   },
   {
-    title: "Shope",
-    href: "/docs/primitives/tabs",
+    title: "Shop",
+    href: "/shop",
     description:
     "A set of layered sections of content—known as tab panels—that are displayed one at a time.",
   },
   {
     title: "Services",
-    href: "/docs/primitives/progress",
+    href: "/services",
     style: 'text-purple-700',
     description:
       "Displays an indicator showing the completion progress of a task, typically displayed as a progress bar.",

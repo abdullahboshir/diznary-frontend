@@ -6,21 +6,18 @@ import PricingSection from "@/components/home/PricingSection";
 import TeamSection from "@/components/home/TeamSection";
 import WorkingProcessSection from "@/components/home/WorkingProcessSection";
 import ClientReviewsSection from "@/components/home/ClientReviewsSection";
-
-
+import Frontier from "@/components/home/Frontier";
 
 const HomePage = () => {
   return (
-    <div>
+    <div className="max-w-[1257px]">
       <Hero />
-
+      <Frontier />
       <Expertise />
-      <PricingSection/>
-      <TeamSection/>
-      <WorkingProcessSection/>
-      <ClientReviewsSection/>
-
-      <Footer />
+      <PricingSection />
+      <TeamSection />
+      <WorkingProcessSection />
+      <ClientReviewsSection />
     </div>
   );
 };
