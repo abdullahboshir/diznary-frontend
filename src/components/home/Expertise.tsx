@@ -75,27 +75,27 @@ const Expertise = () => {
       id="expertise"
       className="py-0 flex justify-center items-center pb-20"
     >
-      <div className="md:px-6 relative">
+      <div className="px-4 md:px-6 relative w-full">
 
-      <div 
-        className="absolute top-0 right-0 h-20 w-1/2 bg-black z-10 hidden rotate-180 scale-x-[1] lg:block" 
-        style={{ clipPath: "polygon(0 0, 75% 0, 100% 100%, 0% 100%)" }}
-      >
-        <div className="flex items-end justify-end gap-10 h-full pb-6 ml-16 px-12 text-gray-400/80 scale-y-[-1] scale-x-[-1]">
+        <div
+          className="absolute top-0 right-0 h-16 lg:h-20 w-3/4 lg:w-1/2 bg-black z-10 hidden rotate-180 scale-x-[1] lg:block"
+          style={{ clipPath: "polygon(0 0, 75% 0, 100% 100%, 0% 100%)" }}
+        >
+          <div className="flex items-end justify-end gap-10 h-full pb-6 ml-16 px-12 text-gray-400/80 scale-y-[-1] scale-x-[-1]">
             <div className="flex items-center gap-2 font-semibold">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-infinity"><path d="M12 12c.9-1.2 1.8-1.7 3-1.7a3 3 0 0 1 3 3c0 1.6-1.5 3.1-3.5 3.7c-.8.2-1.7.3-2.5.3-2.5 0-4.8-.9-6.6-2.6-.9-.9-1.7-2-2-4.1"/><path d="M12 12c-.9 1.2-1.8 1.7-3 1.7a3 3 0 0 1-3-3c0-1.6 1.5-3.1 3.5-3.7.8-.2 1.7-.3 2.5-.3 2.5 0 4.8.9 6.6 2.6.9.9 1.7 2 2 4.1"/></svg>
-                <span>AetherCo</span>
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-infinity"><path d="M12 12c.9-1.2 1.8-1.7 3-1.7a3 3 0 0 1 3 3c0 1.6-1.5 3.1-3.5 3.7c-.8.2-1.7.3-2.5.3-2.5 0-4.8-.9-6.6-2.6-.9-.9-1.7-2-2-4.1" /><path d="M12 12c-.9 1.2-1.8 1.7-3 1.7a3 3 0 0 1-3-3c0-1.6 1.5-3.1 3.5-3.7.8-.2 1.7-.3 2.5-.3 2.5 0 4.8.9 6.6 2.6.9.9 1.7 2 2 4.1" /></svg>
+              <span>AetherCo</span>
             </div>
             <div className="flex items-center gap-2 font-semibold">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-zap"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-                <span>PulseDev</span>
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-zap"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" /></svg>
+              <span>PulseDev</span>
             </div>
+          </div>
         </div>
-      </div>
 
-        <h1 className=" ml-20 text-6xl font-bold mb-20 mt-16">Our Expertise</h1>
+        <h1 className="text-4xl md:text-6xl font-bold mb-20 mt-16 text-center md:text-left md:ml-20">Our Expertise</h1>
 
-        
+
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
           {serviceCards.slice(0, 2).map((card) => (
             <ProductCard

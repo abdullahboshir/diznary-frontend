@@ -1,14 +1,14 @@
 "use client";
 
 import { useState } from 'react';
-import { 
-  ArrowRight, 
-  ExternalLink, 
-  Github, 
-  Eye, 
-  Filter, 
-  Grid3x3, 
-  List, 
+import {
+  ArrowRight,
+  ExternalLink,
+  Github,
+  Eye,
+  Filter,
+  Grid3x3,
+  List,
   ChevronDown,
   Star,
   TrendingUp,
@@ -195,15 +195,15 @@ const Portfolio = () => {
     { name: "React Native", icon: <Smartphone className="w-4 h-4" />, projects: 18 },
   ];
 
-  const filteredProjects = activeFilter === 'all' 
-    ? projects 
+  const filteredProjects = activeFilter === 'all'
+    ? projects
     : projects.filter(project => project.category === activeFilter);
 
   return (
-    <div className="min-h-screen bg-white">
-      
+    <div className="min-h-screen bg-white ">
+
       {/* ==================== HERO SECTION ==================== */}
-      <section className="relative bg-black text-white py-24">
+      <section className="relative bg-black text-white py-24 ">
         <div className="max-w-7xl mx-auto px-6">
           <div className="flex flex-col lg:flex-row items-center justify-between gap-12">
             <div className="lg:w-1/2">
@@ -211,17 +211,17 @@ const Portfolio = () => {
                 <div className="w-12 h-px bg-white"></div>
                 <span className="text-sm font-medium tracking-widest uppercase">Our Work</span>
               </div>
-              
+
               <h1 className="text-5xl md:text-7xl font-bold leading-tight mb-6">
                 <span className="block">Crafting Digital</span>
                 <span className="block">Excellence</span>
               </h1>
-              
+
               <p className="text-xl text-gray-300 mb-10 max-w-2xl">
-                Explore our portfolio of innovative digital solutions. Each project tells a story of 
+                Explore our portfolio of innovative digital solutions. Each project tells a story of
                 creativity, precision, and impactful results.
               </p>
-              
+
               <div className="flex flex-wrap gap-4">
                 <button className="px-8 py-3 bg-white text-black font-semibold rounded-full hover:bg-gray-100 transition-all flex items-center gap-2">
                   View Featured <ArrowRight className="w-4 h-4" />
@@ -231,7 +231,7 @@ const Portfolio = () => {
                 </button>
               </div>
             </div>
-            
+
             <div className="lg:w-1/2">
               <div className="grid grid-cols-2 gap-6">
                 {stats.map((stat, index) => (
@@ -249,24 +249,24 @@ const Portfolio = () => {
             </div>
           </div>
         </div>
-        
+
         {/* Decorative elements */}
         <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-black to-transparent"></div>
-       
+
       </section>
 
       {/* ==================== PORTFOLIO CONTROLS ==================== */}
       <section className="py-12 border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-6">
           <div className="flex flex-col lg:flex-row items-center justify-between gap-6">
-            
+
             {/* Technologies */}
             <div className="flex items-center flex-wrap gap-4">
               <span className="text-sm font-medium text-gray-600">Tech Stack:</span>
               <div className="flex flex-wrap gap-2">
                 {technologies.map((tech, index) => (
-                  <div 
-                    key={index} 
+                  <div
+                    key={index}
                     className="flex items-center gap-2 px-3 py-1.5 bg-gray-100 rounded-full text-sm"
                   >
                     {tech.icon}
@@ -276,7 +276,7 @@ const Portfolio = () => {
                 ))}
               </div>
             </div>
-            
+
             {/* View Controls */}
             <div className="flex items-center gap-6">
               {/* Filter Dropdown */}
@@ -291,7 +291,7 @@ const Portfolio = () => {
                   </span>
                   <ChevronDown className="w-4 h-4" />
                 </button>
-                
+
                 {showFilters && (
                   <div className="absolute top-full mt-2 left-0 bg-white border border-gray-200 rounded-xl shadow-2xl py-2 min-w-[200px] z-50">
                     {categories.map((category) => (
@@ -301,9 +301,8 @@ const Portfolio = () => {
                           setActiveFilter(category.id);
                           setShowFilters(false);
                         }}
-                        className={`flex items-center justify-between w-full px-4 py-3 text-left hover:bg-gray-50 transition-all ${
-                          activeFilter === category.id ? 'bg-gray-100 font-medium' : ''
-                        }`}
+                        className={`flex items-center justify-between w-full px-4 py-3 text-left hover:bg-gray-50 transition-all ${activeFilter === category.id ? 'bg-gray-100 font-medium' : ''
+                          }`}
                       >
                         <span>{category.label}</span>
                         <span className="text-gray-500 text-sm">{category.count}</span>
@@ -312,22 +311,20 @@ const Portfolio = () => {
                   </div>
                 )}
               </div>
-              
+
               {/* View Toggle */}
               <div className="flex items-center gap-1 p-1 bg-gray-100 rounded-full">
                 <button
                   onClick={() => setViewMode('grid')}
-                  className={`p-2 rounded-full transition-all ${
-                    viewMode === 'grid' ? 'bg-black text-white' : 'text-gray-600 hover:bg-gray-200'
-                  }`}
+                  className={`p-2 rounded-full transition-all ${viewMode === 'grid' ? 'bg-black text-white' : 'text-gray-600 hover:bg-gray-200'
+                    }`}
                 >
                   <Grid3x3 className="w-5 h-5" />
                 </button>
                 <button
                   onClick={() => setViewMode('list')}
-                  className={`p-2 rounded-full transition-all ${
-                    viewMode === 'list' ? 'bg-black text-white' : 'text-gray-600 hover:bg-gray-200'
-                  }`}
+                  className={`p-2 rounded-full transition-all ${viewMode === 'list' ? 'bg-black text-white' : 'text-gray-600 hover:bg-gray-200'
+                    }`}
                 >
                   <List className="w-5 h-5" />
                 </button>
@@ -343,11 +340,10 @@ const Portfolio = () => {
           {viewMode === 'grid' ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {filteredProjects.map((project) => (
-                <div 
+                <div
                   key={project.id}
-                  className={`group relative overflow-hidden rounded-2xl border border-gray-200 hover:border-black transition-all duration-300 ${
-                    selectedProject === project.id ? 'ring-2 ring-black' : ''
-                  }`}
+                  className={`group relative overflow-hidden rounded-2xl border border-gray-200 hover:border-black transition-all duration-300 ${selectedProject === project.id ? 'ring-2 ring-black' : ''
+                    }`}
                   onMouseEnter={() => setSelectedProject(project.id)}
                   onMouseLeave={() => setSelectedProject(null)}
                 >
@@ -360,18 +356,17 @@ const Portfolio = () => {
                       </div>
                     </div>
                   )}
-                  
+
                   {/* Status Badge */}
                   <div className="absolute top-4 right-4 z-10">
-                    <div className={`px-3 py-1 text-xs font-medium rounded-full ${
-                      project.status === 'completed' 
-                        ? 'bg-green-100 text-green-800' 
-                        : 'bg-yellow-100 text-yellow-800'
-                    }`}>
+                    <div className={`px-3 py-1 text-xs font-medium rounded-full ${project.status === 'completed'
+                      ? 'bg-green-100 text-green-800'
+                      : 'bg-yellow-100 text-yellow-800'
+                      }`}>
                       {project.status === 'completed' ? 'Live' : 'In Progress'}
                     </div>
                   </div>
-                  
+
                   {/* Project Image */}
                   <div className="aspect-[4/3] overflow-hidden bg-gray-100">
                     <img
@@ -380,7 +375,7 @@ const Portfolio = () => {
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                   </div>
-                  
+
                   {/* Project Info */}
                   <div className="p-6">
                     <div className="flex items-center justify-between mb-3">
@@ -393,19 +388,19 @@ const Portfolio = () => {
                       </div>
                       <span className="text-sm font-medium text-gray-600">{project.client}</span>
                     </div>
-                    
+
                     <h3 className="text-xl font-bold mb-3 group-hover:text-black transition-colors">
                       {project.title}
                     </h3>
-                    
+
                     <p className="text-gray-600 mb-4 line-clamp-2">
                       {project.description}
                     </p>
-                    
+
                     {/* Tags */}
                     <div className="flex flex-wrap gap-2 mb-6">
                       {project.tags.map((tag, index) => (
-                        <span 
+                        <span
                           key={index}
                           className="px-3 py-1 bg-gray-100 text-gray-700 text-sm rounded-full"
                         >
@@ -413,7 +408,7 @@ const Portfolio = () => {
                         </span>
                       ))}
                     </div>
-                    
+
                     {/* Stats */}
                     <div className="grid grid-cols-3 gap-4 pt-4 border-t border-gray-100">
                       {Object.entries(project.stats).map(([key, value], index) => (
@@ -423,7 +418,7 @@ const Portfolio = () => {
                         </div>
                       ))}
                     </div>
-                    
+
                     {/* Action Buttons */}
                     <div className="flex gap-3 mt-6">
                       <button className="flex-1 py-2.5 bg-black text-white font-medium rounded-lg hover:bg-gray-900 transition-all flex items-center justify-center gap-2">
@@ -442,7 +437,7 @@ const Portfolio = () => {
             /* List View */
             <div className="space-y-6">
               {filteredProjects.map((project) => (
-                <div 
+                <div
                   key={project.id}
                   className="group border border-gray-200 rounded-xl hover:border-black transition-all overflow-hidden"
                 >
@@ -457,7 +452,7 @@ const Portfolio = () => {
                         />
                       </div>
                     </div>
-                    
+
                     {/* Content */}
                     <div className="lg:w-2/3 p-8">
                       <div className="flex items-start justify-between mb-4">
@@ -480,21 +475,20 @@ const Portfolio = () => {
                             <span>{project.client}</span>
                           </div>
                         </div>
-                        <div className={`px-3 py-1 text-sm font-medium rounded-full ${
-                          project.status === 'completed' 
-                            ? 'bg-green-100 text-green-800' 
-                            : 'bg-yellow-100 text-yellow-800'
-                        }`}>
+                        <div className={`px-3 py-1 text-sm font-medium rounded-full ${project.status === 'completed'
+                          ? 'bg-green-100 text-green-800'
+                          : 'bg-yellow-100 text-yellow-800'
+                          }`}>
                           {project.status === 'completed' ? 'Live' : 'In Progress'}
                         </div>
                       </div>
-                      
+
                       <p className="text-gray-600 mb-6">{project.description}</p>
-                      
+
                       <div className="flex flex-wrap items-center justify-between gap-4">
                         <div className="flex flex-wrap gap-2">
                           {project.tags.map((tag, index) => (
-                            <span 
+                            <span
                               key={index}
                               className="px-3 py-1 bg-gray-100 text-gray-700 text-sm rounded-full"
                             >
@@ -502,7 +496,7 @@ const Portfolio = () => {
                             </span>
                           ))}
                         </div>
-                        
+
                         <div className="flex items-center gap-3">
                           <button className="px-4 py-2 bg-black text-white font-medium rounded-lg hover:bg-gray-900 transition-all flex items-center gap-2">
                             <Eye className="w-4 h-4" />
@@ -519,7 +513,7 @@ const Portfolio = () => {
               ))}
             </div>
           )}
-          
+
           {/* Empty State */}
           {filteredProjects.length === 0 && (
             <div className="text-center py-20">
@@ -555,30 +549,30 @@ const Portfolio = () => {
               A systematic approach to delivering exceptional results, from concept to launch.
             </p>
           </div>
-          
+
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
             {[
-              { 
-                step: "01", 
-                title: "Discovery", 
+              {
+                step: "01",
+                title: "Discovery",
                 description: "Understanding your goals, audience, and requirements",
                 icon: <Target className="w-6 h-6" />
               },
-              { 
-                step: "02", 
-                title: "Design", 
+              {
+                step: "02",
+                title: "Design",
                 description: "Creating intuitive interfaces and engaging user experiences",
                 icon: <Palette className="w-6 h-6" />
               },
-              { 
-                step: "03", 
-                title: "Development", 
+              {
+                step: "03",
+                title: "Development",
                 description: "Building robust, scalable solutions with modern technologies",
                 icon: <Code className="w-6 h-6" />
               },
-              { 
-                step: "04", 
-                title: "Deployment", 
+              {
+                step: "04",
+                title: "Deployment",
                 description: "Launching, monitoring, and optimizing for peak performance",
                 icon: <Zap className="w-6 h-6" />
               },
@@ -596,7 +590,7 @@ const Portfolio = () => {
                   <h3 className="text-xl font-bold mb-3">{process.title}</h3>
                   <p className="text-gray-600">{process.description}</p>
                 </div>
-                
+
                 {/* Connecting line (except last) */}
                 {index < 3 && (
                   <div className="hidden md:block absolute top-1/2 right-0 w-8 h-px bg-gray-300 translate-x-full"></div>

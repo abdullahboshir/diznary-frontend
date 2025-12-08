@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { ThemeProvider } from "next-themes";
-import Container from "@/components/layout/Container";
+// import Container from "@/components/layout/Container";
 import Providers from "@/lib/providers/Providers";
-import Header from "@/components/layout/Header";
-import Footer from "@/components/layout/Footer";
+// import Header from "@/components/layout/Header";
+// import Footer from "@/components/layout/Footer";
 
 const glatic = localFont({
   src: [
@@ -19,10 +19,31 @@ const glatic = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Diznary",
-  description: "Diznary Technologies Private Limited",
+  title: {
+    default: "Diznary | Premium Digital Agency",
+    template: "%s | Diznary Agency",
+  },
+  description: "Diznary is a full-service digital agency specializing in Branding, Digital Marketing, and Web Development. We build digital experiences that drive results.",
+  keywords: ["Digital Agency", "Web Development", "Branding", "SEO", "Next.js", "Marketing"],
+  authors: [{ name: "Diznary Team" }],
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: "https://www.diznary.com",
+    title: "Diznary | Premium Digital Agency",
+    description: "Transforming brands with premium design and cutting-edge technology.",
+    siteName: "Diznary",
+    images: [
+      {
+        url: "/og-image.jpg",
+        width: 1200,
+        height: 630,
+        alt: "Diznary Agency",
+      },
+    ],
+  },
   icons: {
-    icon: "/favicon.png", // your favicon path
+    icon: "/favicon.png",
   },
 };
 
@@ -36,18 +57,15 @@ export default function RootLayout({
       <body className="font-sans">
         <ThemeProvider
           attribute="class"
-          defaultTheme="system"
-          enableSystem
+          defaultTheme="light"
+          enableSystem={false}
+          forcedTheme="light"
           disableTransitionOnChange
         >
           <Providers>
-          <div>
-            <div className="sticky top-0 z-50">
-                <Header />
+            <div className="mx-auto max-w-[1920px] w-full min-h-screen bg-background shadow-2xl relative overflow-x-hidden">
+              {children}
             </div>
-            <Container>{children}</Container>
-            <Footer />
-          </div>
           </Providers>
         </ThemeProvider>
       </body>

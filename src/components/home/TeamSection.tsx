@@ -133,7 +133,7 @@ const TeamSection = () => {
                   <ChevronLeft className="h-4 w-4" />
                 </Button>
 
-                <div className="flex gap-4">
+                <div className="flex flex-col md:flex-row gap-4 w-full justify-center">
                   {getVisibleTeamMembers().map((member) => (
                     <TeamCard key={member.id} member={member} />
                   ))}
@@ -156,9 +156,8 @@ const TeamSection = () => {
                     <button
                       key={index}
                       onClick={() => setCurrentSlide(index)}
-                      className={`w-8 h-1 rounded-full transition-all ${
-                        index === currentSlide ? "bg-primary" : "bg-gray-300"
-                      }`}
+                      className={`w-8 h-1 rounded-full transition-all ${index === currentSlide ? "bg-primary" : "bg-gray-300"
+                        }`}
                     />
                   ))}
                 </div>
@@ -168,7 +167,7 @@ const TeamSection = () => {
 
           <div className="flex flex-col items-center justify-center gap-1">
             {/* Stats */}
-            <div className="grid grid-cols-4 gap-6 w-full mb-10 px-9">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 w-full mb-10 px-4 md:px-9">
               <div className="text-center p-4 bg-white rounded-lg">
                 <div className="text-2xl font-bold text-primary">50+</div>
                 <div className="text-sm text-muted-foreground">Projects</div>
@@ -195,9 +194,8 @@ const TeamSection = () => {
                 <button
                   key={index}
                   onClick={() => setCurrentSlide(index)}
-                  className={`w-3 h-3 rounded-full transition-all ${
-                    index === currentSlide ? "bg-primary" : "bg-gray-300"
-                  }`}
+                  className={`w-3 h-3 rounded-full transition-all ${index === currentSlide ? "bg-primary" : "bg-gray-300"
+                    }`}
                 />
               ))}
             </div>

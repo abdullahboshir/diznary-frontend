@@ -75,9 +75,8 @@ const StarRating = ({ rating }: { rating: number }) => {
       {[...Array(5)].map((_, index) => (
         <Star
           key={index}
-          className={`w-3 h-3 ${
-            index < rating ? "fill-yellow-400 text-yellow-400" : "text-gray-300"
-          }`}
+          className={`w-3 h-3 ${index < rating ? "fill-yellow-400 text-yellow-400" : "text-gray-300"
+            }`}
         />
       ))}
     </div>
@@ -127,7 +126,7 @@ const ClientReviewsSection = () => {
                   </div>
                 </div>
               </div>
-              <CardContent className=" w-96">
+              <CardContent className="w-full max-w-[300px] md:w-96 px-4">
                 {/* Rating */}
 
                 {/* Comment */}

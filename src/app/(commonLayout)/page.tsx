@@ -10,7 +10,7 @@ import Frontier from "@/components/home/Frontier";
 
 const HomePage = () => {
   return (
-    <div className="max-w-[1257px]">
+    <div className="w-full">
       <Hero />
       <Frontier />
       <Expertise />

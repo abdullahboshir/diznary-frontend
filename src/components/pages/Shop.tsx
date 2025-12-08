@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { ShoppingBag, Heart, Star, ChevronLeft, ChevronRight, Search, Filter, ShoppingCart, Package, Truck, Shield, RefreshCw, X, Plus, Minus, Check } from 'lucide-react';
+import Link from 'next/link';
 
 // Type definitions
 interface Product {
@@ -42,7 +43,7 @@ const Shop = () => {
   const [isAddingToCart, setIsAddingToCart] = useState<boolean>(false);
   const [showCartPreview, setShowCartPreview] = useState<boolean>(false);
   const [quantities, setQuantities] = useState<Record<number, number>>({});
-  
+
   const autoPlayIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
   const categories: Category[] = [
@@ -63,7 +64,7 @@ const Shop = () => {
       category: "branding",
       rating: 4.9,
       reviews: 42,
-     image: "https://images.unsplash.com/photo-1545235617-9465d2a55698?w=800&auto=format&fit=crop",
+      image: "https://images.unsplash.com/photo-1545235617-9465d2a55698?w=800&auto=format&fit=crop",
       tags: ["Popular", "Limited"],
       inStock: true
     },
@@ -174,7 +175,7 @@ const Shop = () => {
   const filteredProducts = products.filter(product => {
     const matchesCategory = selectedCategory === 'all' || product.category === selectedCategory;
     const matchesSearch = product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         product.description.toLowerCase().includes(searchQuery.toLowerCase());
+      product.description.toLowerCase().includes(searchQuery.toLowerCase());
     return matchesCategory && matchesSearch;
   });
 
@@ -216,10 +217,10 @@ const Shop = () => {
 
   const addToCart = (product: Product) => {
     if (!product.inStock) return;
-    
+
     setIsAddingToCart(true);
     const existingItem = cart.find(item => item.id === product.id);
-    
+
     if (existingItem) {
       setCart(cart.map(item =>
         item.id === product.id
@@ -229,7 +230,7 @@ const Shop = () => {
     } else {
       setCart([...cart, { ...product, quantity: quantities[product.id] || 1 }]);
     }
-    
+
     setTimeout(() => {
       setIsAddingToCart(false);
       setShowCartPreview(true);
@@ -294,16 +295,8 @@ const Shop = () => {
         }
       }
       
-      .gpu-layer {
-        transform: translateZ(0);
-        backface-visibility: hidden;
-        perspective: 1000px;
-      }
-      
       .slide-in-up {
         animation: slideInUp 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-        transform: translateZ(0);
-        backface-visibility: hidden;
       }
       
       .scale-in {
@@ -340,98 +333,36 @@ const Shop = () => {
       }
     `;
     document.head.appendChild(style);
-    
+
     return () => {
       document.head.removeChild(style);
     };
   }, []);
 
   return (
-    <div className="relative min-h-screen bg-black text-white overflow-hidden">
+    <div className="relative min-h-screen bg-background text-foreground overflow-hidden">
       {/* ==================== ANIMATED BACKGROUND ==================== */}
       <div className="fixed inset-0 z-0 pointer-events-none">
-        {/* Black and White Pattern */}
-        <div className="absolute inset-0 opacity-[0.02]">
-          <div 
+        <div className="absolute inset-0 opacity-[0.03]">
+          <div
             className="w-full h-full"
             style={{
               backgroundImage: `
-                linear-gradient(45deg, #ffffff 1px, transparent 1px),
-                linear-gradient(-45deg, #ffffff 1px, transparent 1px)
+                linear-gradient(45deg, currentColor 1px, transparent 1px),
+                linear-gradient(-45deg, currentColor 1px, transparent 1px)
               `,
               backgroundSize: '80px 80px',
             }}
           />
         </div>
-        
-        {/* Gradient overlays - Pure Black & White */}
-        {/* <div className="absolute inset-0 bg-gradient-to-b from-black via-black to-black" />
-        <div className="absolute inset-0 bg-gradient-to-r from-black via-transparent to-black" /> */}
-        
-        {/* Animated floating elements - Black & White only */}
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-white/5 rounded-full blur-3xl animate-pulse" />
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-white/10 rounded-full blur-3xl" />
+        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/10 rounded-full blur-3xl animate-pulse" />
+        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-primary/5 rounded-full blur-3xl" />
       </div>
 
       {/* ==================== MAIN CONTENT ==================== */}
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        
-        {/* HEADER SECTION */}
-        <header className="mb-12">
-          <div className="flex flex-col md:flex-row justify-between items-center gap-6 mb-8">
-            <div>
-              <h1 className="text-5xl md:text-6xl font-bold leading-tight">
-                <span className="block bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent">
-                  Digital
-                </span>
-                <span className="block bg-gradient-to-r from-white to-white/70 bg-clip-text text-transparent mt-2">
-                  Marketplace
-                </span>
-              </h1>
-              <p className="text-white/70 mt-3">Premium digital products & services</p>
-            </div>
-            
-            {/* Cart Icon */}
-            <button 
-              onClick={() => setShowCartPreview(true)}
-              className="relative p-4 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition-all group"
-            >
-              <ShoppingCart className="w-6 h-6" />
-              {cart.length > 0 && (
-                <span className="absolute -top-2 -right-2 bg-white text-black w-6 h-6 rounded-full text-xs flex items-center justify-center font-bold">
-                  {cart.length}
-                </span>
-              )}
-              <div className="absolute bottom-full right-0 mb-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                <div className="bg-black/90 backdrop-blur-sm px-3 py-2 rounded-lg text-sm whitespace-nowrap border border-white/10">
-                  View Cart (${cartTotal})
-                </div>
-              </div>
-            </button>
-          </div>
-          
-          {/* Search Bar */}
-          <div className="relative max-w-2xl mx-auto mb-8">
-            <div className="relative">
-              <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-white/50" />
-              <input
-                type="text"
-                placeholder="Search products, services, or categories..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-12 pr-4 py-4 bg-white/5 border border-white/10 rounded-2xl text-white placeholder-white/40 focus:outline-none focus:border-white/30 focus:bg-white/10 transition-all"
-              />
-              {searchQuery && (
-                <button
-                  onClick={() => setSearchQuery('')}
-                  className="absolute right-4 top-1/2 transform -translate-y-1/2"
-                >
-                  <X className="w-5 h-5 text-white/50 hover:text-white" />
-                </button>
-              )}
-            </div>
-          </div>
-        </header>
+
+
 
         {/* ==================== FEATURED PRODUCT SHOWCASE ==================== */}
         {sortedProducts.length > 0 && currentProduct && (
@@ -439,111 +370,109 @@ const Shop = () => {
             <div className="flex items-center justify-between mb-8">
               <h2 className="text-3xl font-bold">Featured Product</h2>
               <div className="flex items-center gap-2">
-                <button 
-                  onClick={prevProduct} 
+                <button
+                  onClick={prevProduct}
                   disabled={isAnimating}
-                  className="p-2 rounded-lg bg-white/5 hover:bg-white/10 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="p-2 rounded-lg bg-card border border-border hover:bg-accent disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <ChevronLeft className="w-5 h-5" />
                 </button>
-                <button 
-                  onClick={nextProduct} 
+                <button
+                  onClick={nextProduct}
                   disabled={isAnimating}
-                  className="p-2 rounded-lg bg-white/5 hover:bg-white/10 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="p-2 rounded-lg bg-card border border-border hover:bg-accent disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <ChevronRight className="w-5 h-5" />
                 </button>
               </div>
             </div>
-            
-            <div className="relative bg-gradient-to-br from-white/5 to-white/10 rounded-3xl overflow-hidden border border-white/10">
+
+            <div className="relative bg-card rounded-3xl overflow-hidden border border-border shadow-lg">
               <div className="grid lg:grid-cols-2 gap-8 p-8">
                 {/* Product Image */}
                 <div className="relative">
-                  <div className={`relative aspect-square rounded-2xl overflow-hidden bg-gradient-to-br from-white/10 to-black/20 ${isAnimating ? 'scale-in' : ''}`}>
+                  <div className={`relative aspect-square rounded-2xl overflow-hidden bg-muted ${isAnimating ? 'scale-in' : ''}`}>
                     <img
                       src={currentProduct.image}
                       alt={currentProduct.name}
                       className="w-full h-full object-cover"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-                    
+
                     {/* Tags */}
                     <div className="absolute top-4 left-4 flex gap-2">
                       {currentProduct.tags.map((tag, idx) => (
-                        <span key={idx} className="px-3 py-1 bg-white text-black text-xs font-bold rounded-full">
+                        <span key={idx} className="px-3 py-1 bg-background/90 backdrop-blur-sm text-foreground text-xs font-bold rounded-full shadow-sm">
                           {tag}
                         </span>
                       ))}
                     </div>
-                    
+
                     {/* Discount Badge */}
                     {currentProduct.originalPrice && (
-                      <div className="absolute top-4 right-4 px-3 py-2 bg-gradient-to-r from-white to-gray-300 text-black font-bold rounded-xl">
+                      <div className="absolute top-4 right-4 px-3 py-2 bg-primary text-primary-foreground font-bold rounded-xl shadow-md">
                         -{Math.round((1 - currentProduct.price / currentProduct.originalPrice) * 100)}%
                       </div>
                     )}
                   </div>
                 </div>
-                
+
                 {/* Product Details */}
                 <div className={`flex flex-col justify-center ${isAnimating ? 'slide-in-up' : ''}`}>
                   <div className="flex items-center gap-2 mb-4">
-                    <span className="px-3 py-1 bg-white/10 rounded-full text-sm">
+                    <span className="px-3 py-1 bg-secondary text-secondary-foreground rounded-full text-sm">
                       {currentProduct.category}
                     </span>
                     <div className="flex items-center gap-1">
-                      <Star className="w-4 h-4 fill-current text-white" />
+                      <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
                       <span className="font-bold">{currentProduct.rating}</span>
-                      <span className="text-white/60">({currentProduct.reviews} reviews)</span>
+                      <span className="text-muted-foreground">({currentProduct.reviews} reviews)</span>
                     </div>
                   </div>
-                  
+
                   <h3 className="text-3xl font-bold mb-4">{currentProduct.name}</h3>
-                  <p className="text-white/70 mb-6">{currentProduct.description}</p>
-                  
+                  <p className="text-muted-foreground mb-6">{currentProduct.description}</p>
+
                   <div className="flex items-center gap-4 mb-8">
-                    <div className="text-4xl font-bold">
+                    <div className="text-4xl font-bold text-foreground">
                       ${currentProduct.price}
                     </div>
                     {currentProduct.originalPrice && (
-                      <div className="text-xl text-white/40 line-through">
+                      <div className="text-xl text-muted-foreground line-through">
                         ${currentProduct.originalPrice}
                       </div>
                     )}
                   </div>
-                  
+
                   <div className="flex items-center gap-4 mb-8">
-                    <div className="flex items-center gap-2 bg-white/5 rounded-xl p-2">
-                      <button 
+                    <div className="flex items-center gap-2 bg-muted rounded-xl p-2">
+                      <button
                         onClick={() => updateQuantity(currentProduct.id, -1)}
-                        className="p-2 hover:bg-white/10 rounded-lg"
+                        className="p-2 hover:bg-background rounded-lg transition-colors"
                       >
                         <Minus className="w-4 h-4" />
                       </button>
                       <span className="w-12 text-center font-bold">{quantities[currentProduct.id] || 1}</span>
-                      <button 
+                      <button
                         onClick={() => updateQuantity(currentProduct.id, 1)}
-                        className="p-2 hover:bg-white/10 rounded-lg"
+                        className="p-2 hover:bg-background rounded-lg transition-colors"
                       >
                         <Plus className="w-4 h-4" />
                       </button>
                     </div>
-                    
+
                     {!currentProduct.inStock && (
-                      <span className="text-red-400 font-medium">Out of Stock</span>
+                      <span className="text-destructive font-medium">Out of Stock</span>
                     )}
                   </div>
-                  
+
                   <div className="flex gap-4">
                     <button
                       onClick={() => addToCart(currentProduct)}
                       disabled={!currentProduct.inStock || isAddingToCart}
-                      className={`flex-1 py-4 rounded-xl font-semibold flex items-center justify-center gap-3 transition-all ${
-                        currentProduct.inStock
-                          ? 'bg-gradient-to-r from-white to-gray-300 text-black hover:from-gray-200 hover:to-white hover:scale-105'
-                          : 'bg-white/10 text-white/40 cursor-not-allowed'
-                      } ${isAddingToCart ? 'pulse-animation' : ''}`}
+                      className={`flex-1 py-4 rounded-xl font-semibold flex items-center justify-center gap-3 transition-all ${currentProduct.inStock
+                        ? 'bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg hover:shadow-primary/20'
+                        : 'bg-muted text-muted-foreground cursor-not-allowed'
+                        } ${isAddingToCart ? 'pulse-animation' : ''}`}
                     >
                       {isAddingToCart ? (
                         <>
@@ -557,26 +486,24 @@ const Shop = () => {
                         </>
                       )}
                     </button>
-                    
+
                     <button
                       onClick={() => toggleWishlist(currentProduct.id)}
-                      className={`p-4 rounded-xl border ${
-                        wishlist.includes(currentProduct.id)
-                          ? 'bg-white/10 border-white/30'
-                          : 'bg-white/5 border-white/10 hover:bg-white/10'
-                      } transition-all`}
+                      className={`p-4 rounded-xl border ${wishlist.includes(currentProduct.id)
+                        ? 'bg-accent border-accent text-accent-foreground'
+                        : 'bg-card border-border hover:bg-accent'
+                        } transition-all`}
                     >
-                      <Heart className={`w-5 h-5 ${
-                        wishlist.includes(currentProduct.id)
-                          ? 'fill-current text-white'
-                          : ''
-                      }`} />
+                      <Heart className={`w-5 h-5 ${wishlist.includes(currentProduct.id)
+                        ? 'fill-current text-primary'
+                        : ''
+                        }`} />
                     </button>
                   </div>
                 </div>
               </div>
             </div>
-            
+
             {/* Product Navigation Dots */}
             <div className="flex justify-center gap-3 mt-6">
               {sortedProducts.map((_, index) => (
@@ -584,16 +511,72 @@ const Shop = () => {
                   key={index}
                   onClick={() => goToProduct(index)}
                   disabled={isAnimating}
-                  className={`w-3 h-3 rounded-full transition-all ${
-                    index === currentProductIndex
-                      ? 'bg-white w-8'
-                      : 'bg-white/30 hover:bg-white/50'
-                  } ${isAnimating ? 'pointer-events-none' : ''}`}
+                  className={`w-3 h-3 rounded-full transition-all ${index === currentProductIndex
+                    ? 'bg-primary w-8'
+                    : 'bg-muted hover:bg-primary/50'
+                    } ${isAnimating ? 'pointer-events-none' : ''}`}
                 />
               ))}
             </div>
           </div>
         )}
+
+        {/* HEADER SECTION */}
+        <header className="mb-12">
+          <div className="flex flex-col md:flex-row justify-between items-center gap-6 mb-8">
+            <div>
+              <h1 className="text-5xl md:text-6xl font-bold leading-tight">
+                <span className="block bg-gradient-to-r from-foreground to-foreground/60 bg-clip-text text-transparent">
+                  Creative
+                </span>
+                <span className="block bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent mt-2">
+                  Marketplace
+                </span>
+              </h1>
+              <p className="text-muted-foreground mt-3">Web Development, Graphics, Digital Marketing & More</p>
+            </div>
+
+            {/* Cart Icon */}
+            <button
+              onClick={() => setShowCartPreview(true)}
+              className="relative p-4 rounded-2xl bg-card border border-border hover:bg-accent/50 transition-all group shadow-sm"
+            >
+              <ShoppingCart className="w-6 h-6 text-foreground" />
+              {cart.length > 0 && (
+                <span className="absolute -top-2 -right-2 bg-primary text-primary-foreground w-6 h-6 rounded-full text-xs flex items-center justify-center font-bold">
+                  {cart.length}
+                </span>
+              )}
+              <div className="absolute bottom-full right-0 mb-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                <div className="bg-popover text-popover-foreground shadow-md px-3 py-2 rounded-lg text-sm whitespace-nowrap border border-border">
+                  View Cart (${cartTotal})
+                </div>
+              </div>
+            </button>
+          </div>
+
+          {/* Search Bar */}
+          <div className="relative max-w-2xl mx-auto mb-8">
+            <div className="relative">
+              <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+              <input
+                type="text"
+                placeholder="Search products, services, or categories..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full pl-12 pr-4 py-4 bg-card border border-border rounded-2xl text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all shadow-sm"
+              />
+              {searchQuery && (
+                <button
+                  onClick={() => setSearchQuery('')}
+                  className="absolute right-4 top-1/2 transform -translate-y-1/2"
+                >
+                  <X className="w-5 h-5 text-muted-foreground hover:text-foreground" />
+                </button>
+              )}
+            </div>
+          </div>
+        </header>
 
         {/* ==================== CATEGORIES & FILTERS ==================== */}
         <div className="mb-12">
@@ -602,29 +585,28 @@ const Shop = () => {
               <button
                 key={category.id}
                 onClick={() => setSelectedCategory(category.id)}
-                className={`px-6 py-3 rounded-xl border transition-all ${
-                  selectedCategory === category.id
-                    ? 'bg-white text-black border-white'
-                    : 'bg-white/5 border-white/10 hover:bg-white/10'
-                }`}
+                className={`px-6 py-3 rounded-xl border transition-all ${selectedCategory === category.id
+                  ? 'bg-primary text-primary-foreground border-primary'
+                  : 'bg-card border-border hover:bg-accent'
+                  }`}
               >
                 <span className="font-semibold">{category.name}</span>
                 <span className="ml-2 text-sm opacity-70">({category.count})</span>
               </button>
             ))}
           </div>
-          
+
           <div className="flex items-center justify-between mb-8">
-            <div className="text-white/70">
-              Showing <span className="text-white font-bold">{sortedProducts.length}</span> products
+            <div className="text-muted-foreground">
+              Showing <span className="text-foreground font-bold">{sortedProducts.length}</span> products
             </div>
-            
+
             <div className="flex items-center gap-4">
-              <span className="text-white/70">Sort by:</span>
+              <span className="text-muted-foreground">Sort by:</span>
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as SortOption)}
-                className="bg-white/5 border border-white/10 rounded-xl px-4 py-2 focus:outline-none focus:border-white/30"
+                className="bg-card border border-border rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary/20"
               >
                 <option value="featured">Featured</option>
                 <option value="price-low">Price: Low to High</option>
@@ -642,68 +624,65 @@ const Shop = () => {
               {sortedProducts.map((product) => (
                 <div
                   key={product.id}
-                  className="group relative bg-gradient-to-br from-white/5 to-white/10 rounded-2xl overflow-hidden border border-white/10 hover:border-white/20 transition-all hover:scale-[1.02]"
+                  className="group relative bg-card rounded-2xl overflow-hidden border border-border hover:border-primary/50 transition-all hover:shadow-xl hover:-translate-y-1"
                 >
                   {/* Product Image */}
-                  <div className="relative aspect-square overflow-hidden bg-gradient-to-br from-white/10 to-black/20">
+                  <div className="relative aspect-square overflow-hidden bg-muted">
                     <img
                       src={product.image}
                       alt={product.name}
-                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-                    
+
                     {/* Wishlist Button */}
                     <button
                       onClick={() => toggleWishlist(product.id)}
-                      className="absolute top-4 right-4 p-2 bg-black/50 backdrop-blur-sm rounded-lg hover:bg-black/70 transition-all"
+                      className="absolute top-4 right-4 p-2 bg-background/80 backdrop-blur-sm rounded-lg hover:bg-background transition-all shadow-sm"
                     >
-                      <Heart className={`w-5 h-5 ${
-                        wishlist.includes(product.id) ? 'fill-current text-white' : ''
-                      }`} />
+                      <Heart className={`w-5 h-5 ${wishlist.includes(product.id) ? 'fill-primary text-primary' : 'text-foreground'
+                        }`} />
                     </button>
-                    
+
                     {/* Tags */}
                     <div className="absolute top-4 left-4 flex flex-col gap-2">
                       {product.tags.map((tag, idx) => (
-                        <span key={idx} className="px-3 py-1 bg-white text-black text-xs font-bold rounded-full">
+                        <span key={idx} className="px-3 py-1 bg-background/90 backdrop-blur-sm text-foreground text-xs font-bold rounded-full shadow-sm">
                           {tag}
                         </span>
                       ))}
                     </div>
                   </div>
-                  
+
                   {/* Product Info */}
                   <div className="p-5">
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-sm text-white/60">{product.category}</span>
+                      <span className="text-sm text-muted-foreground">{product.category}</span>
                       <div className="flex items-center gap-1">
-                        <Star className="w-4 h-4 fill-current text-white" />
-                        <span className="text-sm font-bold">{product.rating}</span>
+                        <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+                        <span className="text-sm font-bold text-foreground">{product.rating}</span>
                       </div>
                     </div>
-                    
-                    <h3 className="font-bold text-lg mb-2 line-clamp-1">{product.name}</h3>
-                    <p className="text-white/70 text-sm mb-4 line-clamp-2">{product.description}</p>
-                    
+
+                    <h3 className="font-bold text-lg mb-2 line-clamp-1 text-foreground">{product.name}</h3>
+                    <p className="text-muted-foreground text-sm mb-4 line-clamp-2">{product.description}</p>
+
                     <div className="flex items-center justify-between">
                       <div>
-                        <div className="text-2xl font-bold">${product.price}</div>
+                        <div className="text-2xl font-bold text-foreground">${product.price}</div>
                         {product.originalPrice && (
-                          <div className="text-sm text-white/40 line-through">${product.originalPrice}</div>
+                          <div className="text-sm text-muted-foreground line-through">${product.originalPrice}</div>
                         )}
                       </div>
-                      
+
                       <button
                         onClick={() => addToCart(product)}
                         disabled={!product.inStock}
-                        className={`px-4 py-2 rounded-lg font-medium transition-all ${
-                          product.inStock
-                            ? 'bg-white/10 hover:bg-white/20'
-                            : 'bg-white/5 text-white/40 cursor-not-allowed'
-                        }`}
+                        className={`px-4 py-2 rounded-lg font-medium transition-all ${product.inStock
+                          ? 'bg-primary text-primary-foreground hover:bg-primary/90'
+                          : 'bg-muted text-muted-foreground cursor-not-allowed'
+                          }`}
                       >
-                        {product.inStock ? 'Add to Cart' : 'Out of Stock'}
+                        {product.inStock ? 'Add' : 'Stock'}
                       </button>
                     </div>
                   </div>
@@ -714,13 +693,13 @@ const Shop = () => {
             <div className="text-center py-20">
               <div className="text-6xl mb-6">🛒</div>
               <h3 className="text-2xl font-bold mb-4">No products found</h3>
-              <p className="text-white/70 mb-8">Try adjusting your search or filter criteria</p>
+              <p className="text-muted-foreground mb-8">Try adjusting your search or filter criteria</p>
               <button
                 onClick={() => {
                   setSearchQuery('');
                   setSelectedCategory('all');
                 }}
-                className="px-6 py-3 bg-white/10 hover:bg-white/20 rounded-xl transition-all"
+                className="px-6 py-3 bg-secondary hover:bg-secondary/80 rounded-xl transition-all"
               >
                 Reset Filters
               </button>
@@ -731,33 +710,33 @@ const Shop = () => {
         {/* ==================== CART PREVIEW MODAL ==================== */}
         {showCartPreview && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            <div 
-              className="absolute inset-0 bg-black/80 backdrop-blur-sm" 
-              onClick={() => setShowCartPreview(false)} 
+            <div
+              className="absolute inset-0 bg-background/80 backdrop-blur-sm"
+              onClick={() => setShowCartPreview(false)}
             />
-            
-            <div className="relative w-full max-w-md bg-gradient-to-br from-white/10 to-white/5 border border-white/20 rounded-3xl overflow-hidden scale-in">
+
+            <div className="relative w-full max-w-md bg-card border border-border rounded-3xl overflow-hidden scale-in shadow-2xl">
               <div className="p-6">
                 <div className="flex items-center justify-between mb-6">
                   <h3 className="text-2xl font-bold">Your Cart</h3>
                   <button
                     onClick={() => setShowCartPreview(false)}
-                    className="p-2 hover:bg-white/10 rounded-xl"
+                    className="p-2 hover:bg-accent rounded-xl"
                   >
                     <X className="w-5 h-5" />
                   </button>
                 </div>
-                
+
                 {cart.length === 0 ? (
                   <div className="text-center py-12">
-                    <ShoppingBag className="w-16 h-16 mx-auto mb-4 opacity-30" />
-                    <p className="text-white/70">Your cart is empty</p>
+                    <ShoppingBag className="w-16 h-16 mx-auto mb-4 text-muted-foreground/30" />
+                    <p className="text-muted-foreground">Your cart is empty</p>
                   </div>
                 ) : (
                   <>
                     <div className="space-y-4 mb-6 max-h-96 overflow-y-auto">
                       {cart.map((item) => (
-                        <div key={item.id} className="flex items-center gap-4 p-4 rounded-xl bg-white/5">
+                        <div key={item.id} className="flex items-center gap-4 p-4 rounded-xl bg-accent/50">
                           <img
                             src={item.image}
                             alt={item.name}
@@ -767,16 +746,16 @@ const Shop = () => {
                             <h4 className="font-semibold line-clamp-1">{item.name}</h4>
                             <div className="flex items-center justify-between mt-2">
                               <div className="flex items-center gap-2">
-                                <button 
+                                <button
                                   onClick={() => updateQuantity(item.id, -1)}
-                                  className="w-6 h-6 flex items-center justify-center bg-white/10 rounded hover:bg-white/20"
+                                  className="w-6 h-6 flex items-center justify-center bg-background rounded border border-border hover:bg-accent"
                                 >
                                   <Minus className="w-3 h-3" />
                                 </button>
                                 <span className="text-sm">{item.quantity}</span>
-                                <button 
+                                <button
                                   onClick={() => updateQuantity(item.id, 1)}
-                                  className="w-6 h-6 flex items-center justify-center bg-white/10 rounded hover:bg-white/20"
+                                  className="w-6 h-6 flex items-center justify-center bg-background rounded border border-border hover:bg-accent"
                                 >
                                   <Plus className="w-3 h-3" />
                                 </button>
@@ -786,21 +765,21 @@ const Shop = () => {
                           </div>
                           <button
                             onClick={() => removeFromCart(item.id)}
-                            className="p-2 hover:bg-white/10 rounded-lg"
+                            className="p-2 hover:bg-background rounded-lg text-muted-foreground hover:text-foreground"
                           >
                             <X className="w-4 h-4" />
                           </button>
                         </div>
                       ))}
                     </div>
-                    
-                    <div className="border-t border-white/10 pt-6">
+
+                    <div className="border-t border-border pt-6">
                       <div className="flex justify-between items-center mb-6">
-                        <span className="text-white/70">Total</span>
+                        <span className="text-muted-foreground">Total</span>
                         <span className="text-2xl font-bold">${cartTotal}</span>
                       </div>
-                      
-                      <button className="w-full py-4 bg-gradient-to-r from-white to-gray-300 text-black font-bold rounded-xl hover:from-gray-200 hover:to-white transition-all">
+
+                      <button className="w-full py-4 bg-primary text-primary-foreground font-bold rounded-xl hover:bg-primary/90 transition-all">
                         Proceed to Checkout
                       </button>
                     </div>
@@ -812,9 +791,9 @@ const Shop = () => {
         )}
 
         {/* ==================== BENEFITS SECTION ==================== */}
-        <div className="bg-gradient-to-br from-white/5 to-white/10 rounded-3xl p-8 border border-white/10 mb-12">
+        <div className="bg-card rounded-3xl p-8 border border-border mb-12 shadow-sm">
           <h2 className="text-3xl font-bold text-center mb-10">Why Shop With Us</h2>
-          
+
           <div className="grid md:grid-cols-4 gap-6">
             {[
               { icon: Package, title: "Digital Delivery", desc: "Instant download after purchase" },
@@ -823,11 +802,11 @@ const Shop = () => {
               { icon: Truck, title: "Premium Support", desc: "24/7 customer support" },
             ].map((benefit, index) => (
               <div key={index} className="text-center group">
-                <div className="w-14 h-14 mx-auto rounded-full bg-gradient-to-br from-white/10 to-white/5 border border-white/10 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                  <benefit.icon className="w-7 h-7" />
+                <div className="w-14 h-14 mx-auto rounded-full bg-primary/10 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                  <benefit.icon className="w-7 h-7 text-primary" />
                 </div>
                 <div className="text-lg font-semibold mb-2">{benefit.title}</div>
-                <div className="text-sm text-white/60">{benefit.desc}</div>
+                <div className="text-sm text-muted-foreground">{benefit.desc}</div>
               </div>
             ))}
           </div>
@@ -835,22 +814,22 @@ const Shop = () => {
 
         {/* ==================== CTA SECTION ==================== */}
         <div className="text-center">
-          <div className="relative bg-gradient-to-br from-white/10 to-white/5 rounded-3xl p-12 border border-white/10 overflow-hidden">
+          <div className="relative bg-primary/5 rounded-3xl p-12 border border-primary/10 overflow-hidden">
             {/* Animated background pattern */}
             <div className="absolute inset-0 opacity-10">
               <div className="absolute inset-0" style={{
-                backgroundImage: `radial-gradient(circle at 25% 25%, white 1px, transparent 1px)`,
+                backgroundImage: `radial-gradient(circle at 25% 25%, currentColor 1px, transparent 1px)`,
                 backgroundSize: '50px 50px'
               }} />
             </div>
-            
-            <h2 className="text-4xl font-bold mb-6 relative z-10">
+
+            <h2 className="text-4xl font-bold mb-6 relative z-10 text-foreground">
               Ready to Elevate Your Business?
             </h2>
-            <p className="text-xl text-white/70 mb-8 max-w-2xl mx-auto relative z-10">
+            <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto relative z-10">
               Get premium digital products that drive results
             </p>
-            <button className="px-12 py-4 bg-gradient-to-r from-white to-gray-300 text-black font-bold rounded-full hover:from-gray-200 hover:to-white transition-all transform hover:scale-105 shadow-2xl relative z-10">
+            <button className="px-12 py-4 bg-primary text-primary-foreground font-bold rounded-full hover:bg-primary/90 transition-all transform hover:scale-105 shadow-xl relative z-10">
               Browse All Products
             </button>
           </div>

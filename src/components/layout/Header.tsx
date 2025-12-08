@@ -40,7 +40,7 @@ const menuItems = [
     title: "Shop",
     href: "/shop",
     description:
-    "A set of layered sections of content—known as tab panels—that are displayed one at a time.",
+      "A set of layered sections of content—known as tab panels—that are displayed one at a time.",
   },
   {
     title: "Services",
@@ -63,7 +63,7 @@ const Header = () => {
         </div>
 
         {/* Center: Search Bar with icon */}
-        <div className="relative flex-1 max-w-md mx-5 ml-30">
+        <div className="relative flex-1 mx-5">
           <NavigationMenu>
             <NavigationMenuList>
               {menuItems.map((item, i) => (
@@ -82,7 +82,7 @@ const Header = () => {
 
         {/* Right: Navigation */}
         <div className="flex gap-x-4">
-            <ThemeModeToggle/>
+          <ThemeModeToggle />
           <Button
             variant={"outline"}
             className="px-6! font-bold flex justify-center items-center rounded-full border border-primary bg-white"
@@ -97,7 +97,7 @@ const Header = () => {
             Sign Up <LogIn />
           </Button> */}
 
-        
+
         </div>
       </div>
     </header>
