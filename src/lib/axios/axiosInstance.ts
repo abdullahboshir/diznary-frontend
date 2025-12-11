@@ -17,11 +17,11 @@ instance.interceptors.request.use(
   function (config) {
     const accessToken = getFromLocalStorage();
     if (accessToken) {
-      config.headers.Authorization = accessToken;
+      config.headers.Authorization = `Bearer ${accessToken}`;
     }
     return config;
   },
-  
+
   function (error) {
     // Do something with request error
     return Promise.reject(error);
@@ -47,7 +47,7 @@ instance.interceptors.response.use(
       config.sent = true;
       const response = await getNewAccessToken();
       const accessToken = response?.data?.accessToken;
-      config.headers["Authorization"] = accessToken;
+      config.headers["Authorization"] = `Bearer ${accessToken}`;
       setToLocalStorage(accessToken);
       setAccessTokenToCookies(accessToken);
       return instance(config);

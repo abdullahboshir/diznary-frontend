@@ -172,6 +172,7 @@ const Frontier = () => {
   return (
     <div className="relative z-10 flex flex-col lg:flex-row justify-between gap-10 lg:gap-12 max-w-7xl mx-auto w-full text-white px-4 lg:px-10 overflow-hidden -mt-1">
 
+
       {/* ==================== OPTIMIZED BACKGROUND LAYERS ==================== */}
       <div className="absolute inset-0 w-full h-full overflow-hidden">
         {/* Background Images Container */}
@@ -233,6 +234,7 @@ const Frontier = () => {
 
         {/* CURRENT DISPLAY IMAGE AREA */}
         <aside className="w-full lg:w-[50%] relative">
+
           <div className="relative">
             {/* Display image container with animated border */}
             <div className="relative rounded-2xl overflow-hidden shadow-2xl border-2 border-white/30 group">

@@ -1,6 +1,9 @@
 @import "tailwindcss";
 
 
+html {
+  scroll-behavior: auto !important; /* Lenis requires this to be auto, not smooth */
+}
 
 /* Bold */
 @font-face {

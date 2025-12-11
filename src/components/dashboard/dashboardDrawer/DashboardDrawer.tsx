@@ -78,7 +78,7 @@ export default function DashboardDrawer({ children }: DashboardDrawerProps) {
 
           <div className="flex items-center gap-5">
             {/* Notification */}
-            <Link href={`/dashboard/${userData.user.role}/notifications`}>
+            <Link href={`/dashboard/notifications`}>
               <Button variant="ghost" size="icon" className="relative">
                 <Bell className="h-5 w-5 text-muted-foreground" />
                 <Badge
@@ -90,35 +90,8 @@ export default function DashboardDrawer({ children }: DashboardDrawerProps) {
               </Button>
             </Link>
 
-            {/* Dining link */}
-            {!["moderator", "student"].includes(userData.user.role) && (
-              <Link href="/dining">
-                <Button variant="outline" size="icon" className="rounded-full">
-                  <Utensils className="h-5 w-5" />
-                </Button>
-              </Link>
-            )}
-
-            {/* Avatar and Account */}
+            {/* Account Menu */}
             <div className="flex items-center gap-3">
-              <Avatar className="h-9 w-9">
-                <AvatarImage
-                  src={userData.profileImg}
-                  alt={userData.fullName}
-                />
-                <AvatarFallback>
-                  {userData.fullName
-                    .split(" ")
-                    .map((n) => n[0])
-                    .join("")}
-                </AvatarFallback>
-              </Avatar>
-              <div className="hidden sm:block text-sm leading-tight">
-                <div className="font-medium">{userData.fullName}</div>
-                <div className="text-muted-foreground text-xs capitalize">
-                  {userData.designation} — {userData.role}
-                </div>
-              </div>
               <AccountMenu />
             </div>
           </div>

@@ -12,10 +12,18 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { LogOut, User, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
+import { useRouter } from "next/navigation";
+import { logout } from "@/services/auth/authService";
+
 export default function AccountMenu() {
+  const router = useRouter();
   const userData = {
     fullName: "John Doe",
     profileImg: "/avatar.png",
+  };
+
+  const handleLogout = () => {
+    logout(router);
   };
 
   return (
@@ -46,7 +54,10 @@ export default function AccountMenu() {
           <span>Settings</span>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem className="cursor-pointer text-destructive focus:text-destructive">
+        <DropdownMenuItem
+          className="cursor-pointer text-destructive focus:text-destructive"
+          onClick={handleLogout}
+        >
           <LogOut className="mr-2 h-4 w-4" />
           <span>Log out</span>
         </DropdownMenuItem>

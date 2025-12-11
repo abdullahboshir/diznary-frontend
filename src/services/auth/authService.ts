@@ -11,82 +11,121 @@ import { FieldValues } from 'react-hook-form';
 
 
 
+export const Register = async (formData: FieldValues) => {
+  try {
+    const res = await fetch(
+      `${baseURL}/users`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(formData),
+        // cache: "no-store",
+      }
+    );
+    return await res.json();
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error?.message || "Registration failed.",
+      data: null
+    }
+  }
+};
+
 export const Login = async (formData: FieldValues) => {
   try {
-  
- let res: Response;
- 
+
+    let res: Response;
+
     try {
-   res = await fetch(
-    `${baseURL}/auth/login`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(formData),
-      // cache: "no-store",
-      credentials: "include",
-    }
-  );
-   } catch (fetchError: any) {
+      console.log("Attempting login to:", `${baseURL}/auth/login`);
+      res = await fetch(
+        `${baseURL}/auth/login`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(formData),
+          // cache: "no-store",
+          credentials: "include",
+        }
+      );
+    } catch (fetchError: any) {
       throw new Error(`Network error. ${fetchError.message || " Server may be down or unreachable."}`);
     }
- 
-  const user = await res.json();
-  const accessToken = user?.data?.accessToken;
+
+    const user = await res.json();
+    const accessToken = user?.accessToken;
 
 
 
 
-   if (accessToken) {
-  const passwordChangeRequired = user?.data?.needsPasswordChange;
-     const decoded = jwtDecode(accessToken!) as any;
+    if (accessToken) {
+      const passwordChangeRequired = user?.needsPasswordChange;
+      const decoded = jwtDecode(accessToken!) as any;
 
-           const redirection =
+      const redirection =
         decoded?.role === 'customer'
-          ? `/`
+          ? `/dashboard`
           : '/dashboard';
 
       setAccessTokenToCookies(accessToken, {
-         redirect: redirection,
+        redirect: redirection,
         //  passwordChangeRequired,
       });
 
       setToLocalStorage(accessToken)
-   }
-
-
-  return user;
-
-    } catch (error: any) {
-      console.error("Login error:", error);
-
-      return{
-        success: false,
-        message: error?.message || "Login failed. Please try again.",
-        data: null
-      }
-      
     }
+
+
+    return user;
+
+  } catch (error: any) {
+    console.error("Login error:", error);
+
+    return {
+      success: false,
+      message: error?.message || "Login failed. Please try again.",
+      data: null
+    }
+
+  }
 };
 
 
 
 
 export const logout = (router: AppRouterInstance) => {
-   removeFromLocalStorage();
-   deleteCookies([authKey, 'refreshToken']);
-   router.push('/login');
-   router.refresh();
+  removeFromLocalStorage();
+  deleteCookies([authKey, 'refreshToken']);
+  router.push('/login');
+  router.refresh();
 };
 
 
 
 export const isLoggedIn = () => {
-    const token = getFromLocalStorage();
-    if(token) return !!token
+  const token = getFromLocalStorage();
+  if (token) return !!token
 }
+
+export const getUserInfo = (): any => {
+  const authToken = getFromLocalStorage();
+  if (authToken) {
+    try {
+      const decodedData = jwtDecode(authToken);
+      return decodedData;
+    } catch (error) {
+      console.error("Error decoding token:", error);
+      return null;
+    }
+  } else {
+    return null;
+  }
+};
 
 
 
@@ -94,6 +133,16 @@ export const getNewAccessToken = async () => {
   return await axiosInstance({
     url: `${baseURL}/auth/refresh-token`,
     method: "POST",
+    headers: { "Content-Type": "application/json" },
+    withCredentials: true,
+  });
+};
+
+export const changePassword = async (data: any) => {
+  return await axiosInstance({
+    url: `${baseURL}/auth/change-password`,
+    method: "POST",
+    data,
     headers: { "Content-Type": "application/json" },
     withCredentials: true,
   });

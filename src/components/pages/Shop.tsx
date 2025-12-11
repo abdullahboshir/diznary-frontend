@@ -1,8 +1,17 @@
 "use client";
 
 import { useState, useEffect, useRef } from 'react';
-import { ShoppingBag, Heart, Star, ChevronLeft, ChevronRight, Search, Filter, ShoppingCart, Package, Truck, Shield, RefreshCw, X, Plus, Minus, Check } from 'lucide-react';
+import { ShoppingBag, Heart, Star, ChevronLeft, ChevronRight, Search, Filter, ShoppingCart, Package, Truck, Shield, RefreshCw, X, Plus, Minus, Check, ArrowRight, Zap, Code, Palette, TrendingUp, Smartphone } from 'lucide-react';
 import Link from 'next/link';
+import { useDispatch, useSelector } from 'react-redux';
+import { addToCart, removeFromCart, updateQuantity, clearCart } from '@/redux/store/cartSlice';
+import { createOrder } from '@/services/orders/ordersService';
+import { toast } from 'sonner';
+import { useRouter } from 'next/navigation';
+import { PaymentModal } from '@/components/dashboard/products/PaymentModal';
+import { getUserInfo } from '@/services/auth/authService';
+import { useGeoLocation } from '@/hooks/useGeoLocation';
+import { initSSLCommerzPayment } from '@/services/payment/sslcommerzService';
 
 // Type definitions
 interface Product {
@@ -10,6 +19,8 @@ interface Product {
   name: string;
   description: string;
   price: number;
+  priceUSD?: number;
+  priceBDT?: number;
   originalPrice?: number;
   category: string;
   rating: number;
@@ -32,17 +43,25 @@ interface CartItem extends Product {
 type SortOption = 'featured' | 'price-low' | 'price-high' | 'rating';
 
 const Shop = () => {
+  const router = useRouter();
+  const dispatch = useDispatch();
+  // @ts-ignore
+  const cartItems = useSelector((state: any) => state.cart.items);
+
+  const { countryCode, currency, symbol, isLoading: isGeoLoading } = useGeoLocation();
+
   const [products, setProducts] = useState<Product[]>([]);
-  const [cart, setCart] = useState<CartItem[]>([]);
   const [wishlist, setWishlist] = useState<number[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [sortBy, setSortBy] = useState<SortOption>('featured');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [currentProductIndex, setCurrentProductIndex] = useState<number>(0);
   const [isAnimating, setIsAnimating] = useState<boolean>(false);
-  const [isAddingToCart, setIsAddingToCart] = useState<boolean>(false);
   const [showCartPreview, setShowCartPreview] = useState<boolean>(false);
-  const [quantities, setQuantities] = useState<Record<number, number>>({});
+
+  // Payment State
+  const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
+  const [isProcessingOrder, setIsProcessingOrder] = useState(false);
 
   const autoPlayIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -59,8 +78,9 @@ const Shop = () => {
       id: 1,
       name: "Premium Brand Identity Package",
       description: "Complete brand identity solution including logo, guidelines, and assets",
-      price: 2999,
-      originalPrice: 3999,
+      price: 29.99,
+      priceBDT: 3500,
+      originalPrice: 39.99,
       category: "branding",
       rating: 4.9,
       reviews: 42,
@@ -72,8 +92,9 @@ const Shop = () => {
       id: 2,
       name: "E-commerce Website Template",
       description: "Fully responsive e-commerce template with modern design",
-      price: 899,
-      originalPrice: 1299,
+      price: 19.99,
+      priceBDT: 2500,
+      originalPrice: 29.99,
       category: "digital",
       rating: 4.7,
       reviews: 38,
@@ -85,8 +106,9 @@ const Shop = () => {
       id: 3,
       name: "Social Media Marketing Kit",
       description: "Complete social media strategy and content package",
-      price: 1599,
-      originalPrice: 1999,
+      price: 15.99,
+      priceBDT: 2000,
+      originalPrice: 19.99,
       category: "marketing",
       rating: 4.8,
       reviews: 27,
@@ -98,8 +120,9 @@ const Shop = () => {
       id: 4,
       name: "UI/UX Design System",
       description: "Comprehensive design system for digital products",
-      price: 2499,
-      originalPrice: 2999,
+      price: 24.99,
+      priceBDT: 3000,
+      originalPrice: 29.99,
       category: "digital",
       rating: 4.9,
       reviews: 51,
@@ -111,8 +134,9 @@ const Shop = () => {
       id: 5,
       name: "SEO Optimization Package",
       description: "Complete SEO strategy and implementation",
-      price: 1999,
-      originalPrice: 2499,
+      price: 19.99,
+      priceBDT: 2400,
+      originalPrice: 24.99,
       category: "marketing",
       rating: 4.6,
       reviews: 33,
@@ -124,8 +148,9 @@ const Shop = () => {
       id: 6,
       name: "Business Card Template Pack",
       description: "100+ customizable business card designs",
-      price: 199,
-      originalPrice: 299,
+      price: 4.99,
+      priceBDT: 600,
+      originalPrice: 9.99,
       category: "templates",
       rating: 4.5,
       reviews: 21,
@@ -137,8 +162,9 @@ const Shop = () => {
       id: 7,
       name: "Digital Marketing Analytics",
       description: "Advanced analytics and reporting dashboard",
-      price: 1299,
-      originalPrice: 1699,
+      price: 12.99,
+      priceBDT: 1500,
+      originalPrice: 16.99,
       category: "marketing",
       rating: 4.7,
       reviews: 19,
@@ -150,8 +176,9 @@ const Shop = () => {
       id: 8,
       name: "Web Development Framework",
       description: "Customizable React framework with components",
-      price: 1799,
-      originalPrice: 2199,
+      price: 17.99,
+      priceBDT: 2200,
+      originalPrice: 21.99,
       category: "digital",
       rating: 4.8,
       reviews: 45,
@@ -161,14 +188,9 @@ const Shop = () => {
     }
   ];
 
-  // Initialize products and quantities
+  // Initialize products
   useEffect(() => {
     setProducts(initialProducts);
-    const initialQuantities: Record<number, number> = {};
-    initialProducts.forEach(product => {
-      initialQuantities[product.id] = 1;
-    });
-    setQuantities(initialQuantities);
   }, []);
 
   // Filter products based on category and search query
@@ -193,74 +215,123 @@ const Shop = () => {
     }
   });
 
-  // Navigation functions
-  const nextProduct = () => {
-    if (isAnimating || sortedProducts.length === 0) return;
-    setIsAnimating(true);
-    setCurrentProductIndex((prev) => (prev + 1) % sortedProducts.length);
-    setTimeout(() => setIsAnimating(false), 500);
-  };
+  const handleAddToCart = (e: React.MouseEvent, product: Product) => {
+    try {
+      e.preventDefault();
+      e.stopPropagation();
+      console.log('Attempting to add to cart:', product);
 
-  const prevProduct = () => {
-    if (isAnimating || sortedProducts.length === 0) return;
-    setIsAnimating(true);
-    setCurrentProductIndex((prev) => prev === 0 ? sortedProducts.length - 1 : prev - 1);
-    setTimeout(() => setIsAnimating(false), 500);
-  };
+      if (!product.inStock) {
+        console.warn('Product out of stock');
+        return;
+      }
 
-  const goToProduct = (index: number) => {
-    if (isAnimating || index === currentProductIndex || index < 0 || index >= sortedProducts.length) return;
-    setIsAnimating(true);
-    setCurrentProductIndex(index);
-    setTimeout(() => setIsAnimating(false), 500);
-  };
+      dispatch(addToCart({
+        quantity: 1,
+        // @ts-ignore
+        ...product
+      }));
 
-  const addToCart = (product: Product) => {
-    if (!product.inStock) return;
-
-    setIsAddingToCart(true);
-    const existingItem = cart.find(item => item.id === product.id);
-
-    if (existingItem) {
-      setCart(cart.map(item =>
-        item.id === product.id
-          ? { ...item, quantity: item.quantity + (quantities[product.id] || 1) }
-          : item
-      ));
-    } else {
-      setCart([...cart, { ...product, quantity: quantities[product.id] || 1 }]);
-    }
-
-    setTimeout(() => {
-      setIsAddingToCart(false);
+      console.log('Dispatched addToCart');
+      toast.success(`Added ${product.name} to cart`);
       setShowCartPreview(true);
-      setTimeout(() => setShowCartPreview(false), 3000);
-    }, 800);
-  };
-
-  const toggleWishlist = (productId: number) => {
-    if (wishlist.includes(productId)) {
-      setWishlist(wishlist.filter(id => id !== productId));
-    } else {
-      setWishlist([...wishlist, productId]);
+    } catch (error) {
+      console.error('Error adding to cart:', error);
+      toast.error('Failed to add to cart');
     }
   };
 
-  const updateQuantity = (productId: number, amount: number) => {
-    setQuantities(prev => ({
-      ...prev,
-      [productId]: Math.max(1, (prev[productId] || 1) + amount)
-    }));
+  const handleUpdateQuantity = (id: number, quantity: number) => {
+    if (quantity < 1) return;
+    dispatch(updateQuantity({ id, quantity }));
   };
 
-  const removeFromCart = (productId: number) => {
-    setCart(cart.filter(item => item.id !== productId));
+  const handleRemoveFromCart = (id: number) => {
+    dispatch(removeFromCart(id));
   };
 
-  const cartTotal = cart.reduce((total, item) => total + (item.price * item.quantity), 0);
-  const currentProduct = sortedProducts[currentProductIndex];
 
-  // OPTIMIZED CSS ANIMATIONS
+  const cartTotal = cartItems.reduce((total: number, item: any) => {
+    // Dynamic price calculation
+    const price = currency === 'BDT' && item.priceBDT ? item.priceBDT : item.price;
+    return total + (price * item.quantity);
+  }, 0);
+
+  // Checkout Logic
+  const handleProceedToPayment = async () => {
+    const user = getUserInfo();
+    if (!user) {
+      toast.error('Please login to continue');
+      router.push('/login');
+      return;
+    }
+    if (cartItems.length === 0) {
+      toast.error('Your cart is empty');
+      return;
+    }
+
+    if (currency === 'BDT') {
+      // SSLCommerz Flow
+      try {
+        toast.loading("Initializing SSLCommerz...");
+        const response = await initSSLCommerzPayment({
+          amount: cartTotal,
+          product_name: `Cart (${cartItems.length} items)`,
+          cus_name: user.name || 'Customer',
+          cus_email: user.email,
+          cus_phone: '01700000000'
+        });
+
+        if (response.data && response.data.GatewayPageURL) {
+          window.location.href = response.data.GatewayPageURL;
+        } else if ((response as any).GatewayPageURL) {
+          // Sometimes response might be directly the object if axios unwraps
+          window.location.href = (response as any).GatewayPageURL;
+        } else {
+          toast.error("Failed to initiate SSLCommerz payment");
+          console.error("Invalid SSLCommerz Response:", response);
+        }
+      } catch (error) {
+        console.error("SSLCommerz Init Error:", error);
+        toast.error("Error initializing payment");
+      }
+    } else {
+      setIsPaymentModalOpen(true);
+    }
+  };
+
+  const handlePaymentSuccess = async () => {
+    setIsProcessingOrder(true);
+    try {
+      const orderData = {
+        items: cartItems.map((item: any) => ({
+          productId: item.id,
+          quantity: item.quantity,
+          price: currency === 'BDT' && item.priceBDT ? item.priceBDT : item.price
+        })),
+        totalAmount: cartTotal,
+        status: 'PENDING',
+        paymentStatus: 'PAID'
+      };
+
+      const response = await createOrder(orderData);
+      if (response?.data) {
+        dispatch(clearCart());
+        toast.success('Order placed successfully!');
+        router.push('/dashboard/orders');
+      } else {
+        toast.error('Failed to place order');
+      }
+    } catch (error: any) {
+      console.error('Order creation error:', error);
+      toast.error(error.message || 'Error processing order');
+    } finally {
+      setIsProcessingOrder(false);
+    }
+  };
+
+
+  // OPTIMIZED CSS ANIMATIONS (From Services.tsx)
   useEffect(() => {
     const style = document.createElement('style');
     style.innerHTML = `
@@ -274,18 +345,9 @@ const Shop = () => {
           transform: translateY(0);
         }
       }
-      
-      @keyframes scaleIn {
-        0% {
-          opacity: 0;
-          transform: scale(0.9);
-        }
-        100% {
-          opacity: 1;
-          transform: scale(1);
-        }
+      .slide-in-up {
+        animation: slideInUp 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
       }
-      
       @keyframes pulse {
         0%, 100% {
           opacity: 1;
@@ -294,547 +356,259 @@ const Shop = () => {
           opacity: 0.5;
         }
       }
-      
-      .slide-in-up {
-        animation: slideInUp 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-      }
-      
-      .scale-in {
-        animation: scaleIn 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-      }
-      
-      .pulse-animation {
-        animation: pulse 1.5s ease-in-out infinite;
-      }
-      
-      .stagger-animation > * {
-        opacity: 0;
-        animation: slideInUp 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-      }
-      
-      .stagger-animation > *:nth-child(1) { animation-delay: 0.1s; }
-      .stagger-animation > *:nth-child(2) { animation-delay: 0.2s; }
-      .stagger-animation > *:nth-child(3) { animation-delay: 0.3s; }
-      .stagger-animation > *:nth-child(4) { animation-delay: 0.4s; }
-      .stagger-animation > *:nth-child(5) { animation-delay: 0.5s; }
-      
-      .line-clamp-1 {
-        overflow: hidden;
-        display: -webkit-box;
-        -webkit-box-orient: vertical;
-        -webkit-line-clamp: 1;
-      }
-      
-      .line-clamp-2 {
-        overflow: hidden;
-        display: -webkit-box;
-        -webkit-box-orient: vertical;
-        -webkit-line-clamp: 2;
-      }
     `;
     document.head.appendChild(style);
-
     return () => {
       document.head.removeChild(style);
     };
   }, []);
 
   return (
-    <div className="relative min-h-screen bg-background text-foreground overflow-hidden">
+    <div className="relative min-h-screen bg-black text-white overflow-hidden">
       {/* ==================== ANIMATED BACKGROUND ==================== */}
-      <div className="fixed inset-0 z-0 pointer-events-none">
-        <div className="absolute inset-0 opacity-[0.03]">
+      <div className="absolute inset-0 pointer-events-none">
+        {/* Animated grid overlay */}
+        <div className="absolute inset-0 opacity-[0.05]">
           <div
             className="w-full h-full"
             style={{
               backgroundImage: `
-                linear-gradient(45deg, currentColor 1px, transparent 1px),
-                linear-gradient(-45deg, currentColor 1px, transparent 1px)
+                linear-gradient(to right, white 1px, transparent 1px),
+                linear-gradient(to bottom, white 1px, transparent 1px)
               `,
-              backgroundSize: '80px 80px',
+              backgroundSize: '60px 60px',
             }}
           />
         </div>
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/10 rounded-full blur-3xl animate-pulse" />
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-primary/5 rounded-full blur-3xl" />
+        {/* Gradient overlays */}
+        <div className="absolute inset-0 bg-gradient-to-br from-black via-black to-gray-900" />
+        <div className="absolute inset-0 bg-gradient-to-tr from-white/5 via-transparent to-black" />
       </div>
 
       {/* ==================== MAIN CONTENT ==================== */}
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-
-
-
-        {/* ==================== FEATURED PRODUCT SHOWCASE ==================== */}
-        {sortedProducts.length > 0 && currentProduct && (
-          <div className="mb-16">
-            <div className="flex items-center justify-between mb-8">
-              <h2 className="text-3xl font-bold">Featured Product</h2>
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={prevProduct}
-                  disabled={isAnimating}
-                  className="p-2 rounded-lg bg-card border border-border hover:bg-accent disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  <ChevronLeft className="w-5 h-5" />
-                </button>
-                <button
-                  onClick={nextProduct}
-                  disabled={isAnimating}
-                  className="p-2 rounded-lg bg-card border border-border hover:bg-accent disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  <ChevronRight className="w-5 h-5" />
-                </button>
-              </div>
-            </div>
-
-            <div className="relative bg-card rounded-3xl overflow-hidden border border-border shadow-lg">
-              <div className="grid lg:grid-cols-2 gap-8 p-8">
-                {/* Product Image */}
-                <div className="relative">
-                  <div className={`relative aspect-square rounded-2xl overflow-hidden bg-muted ${isAnimating ? 'scale-in' : ''}`}>
-                    <img
-                      src={currentProduct.image}
-                      alt={currentProduct.name}
-                      className="w-full h-full object-cover"
-                    />
-
-                    {/* Tags */}
-                    <div className="absolute top-4 left-4 flex gap-2">
-                      {currentProduct.tags.map((tag, idx) => (
-                        <span key={idx} className="px-3 py-1 bg-background/90 backdrop-blur-sm text-foreground text-xs font-bold rounded-full shadow-sm">
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-
-                    {/* Discount Badge */}
-                    {currentProduct.originalPrice && (
-                      <div className="absolute top-4 right-4 px-3 py-2 bg-primary text-primary-foreground font-bold rounded-xl shadow-md">
-                        -{Math.round((1 - currentProduct.price / currentProduct.originalPrice) * 100)}%
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {/* Product Details */}
-                <div className={`flex flex-col justify-center ${isAnimating ? 'slide-in-up' : ''}`}>
-                  <div className="flex items-center gap-2 mb-4">
-                    <span className="px-3 py-1 bg-secondary text-secondary-foreground rounded-full text-sm">
-                      {currentProduct.category}
-                    </span>
-                    <div className="flex items-center gap-1">
-                      <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
-                      <span className="font-bold">{currentProduct.rating}</span>
-                      <span className="text-muted-foreground">({currentProduct.reviews} reviews)</span>
-                    </div>
-                  </div>
-
-                  <h3 className="text-3xl font-bold mb-4">{currentProduct.name}</h3>
-                  <p className="text-muted-foreground mb-6">{currentProduct.description}</p>
-
-                  <div className="flex items-center gap-4 mb-8">
-                    <div className="text-4xl font-bold text-foreground">
-                      ${currentProduct.price}
-                    </div>
-                    {currentProduct.originalPrice && (
-                      <div className="text-xl text-muted-foreground line-through">
-                        ${currentProduct.originalPrice}
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="flex items-center gap-4 mb-8">
-                    <div className="flex items-center gap-2 bg-muted rounded-xl p-2">
-                      <button
-                        onClick={() => updateQuantity(currentProduct.id, -1)}
-                        className="p-2 hover:bg-background rounded-lg transition-colors"
-                      >
-                        <Minus className="w-4 h-4" />
-                      </button>
-                      <span className="w-12 text-center font-bold">{quantities[currentProduct.id] || 1}</span>
-                      <button
-                        onClick={() => updateQuantity(currentProduct.id, 1)}
-                        className="p-2 hover:bg-background rounded-lg transition-colors"
-                      >
-                        <Plus className="w-4 h-4" />
-                      </button>
-                    </div>
-
-                    {!currentProduct.inStock && (
-                      <span className="text-destructive font-medium">Out of Stock</span>
-                    )}
-                  </div>
-
-                  <div className="flex gap-4">
-                    <button
-                      onClick={() => addToCart(currentProduct)}
-                      disabled={!currentProduct.inStock || isAddingToCart}
-                      className={`flex-1 py-4 rounded-xl font-semibold flex items-center justify-center gap-3 transition-all ${currentProduct.inStock
-                        ? 'bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg hover:shadow-primary/20'
-                        : 'bg-muted text-muted-foreground cursor-not-allowed'
-                        } ${isAddingToCart ? 'pulse-animation' : ''}`}
-                    >
-                      {isAddingToCart ? (
-                        <>
-                          <RefreshCw className="w-5 h-5 animate-spin" />
-                          Adding...
-                        </>
-                      ) : (
-                        <>
-                          <ShoppingBag className="w-5 h-5" />
-                          Add to Cart
-                        </>
-                      )}
-                    </button>
-
-                    <button
-                      onClick={() => toggleWishlist(currentProduct.id)}
-                      className={`p-4 rounded-xl border ${wishlist.includes(currentProduct.id)
-                        ? 'bg-accent border-accent text-accent-foreground'
-                        : 'bg-card border-border hover:bg-accent'
-                        } transition-all`}
-                    >
-                      <Heart className={`w-5 h-5 ${wishlist.includes(currentProduct.id)
-                        ? 'fill-current text-primary'
-                        : ''
-                        }`} />
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Product Navigation Dots */}
-            <div className="flex justify-center gap-3 mt-6">
-              {sortedProducts.map((_, index) => (
-                <button
-                  key={index}
-                  onClick={() => goToProduct(index)}
-                  disabled={isAnimating}
-                  className={`w-3 h-3 rounded-full transition-all ${index === currentProductIndex
-                    ? 'bg-primary w-8'
-                    : 'bg-muted hover:bg-primary/50'
-                    } ${isAnimating ? 'pointer-events-none' : ''}`}
-                />
-              ))}
-            </div>
-          </div>
-        )}
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
 
         {/* HEADER SECTION */}
-        <header className="mb-12">
-          <div className="flex flex-col md:flex-row justify-between items-center gap-6 mb-8">
-            <div>
-              <h1 className="text-5xl md:text-6xl font-bold leading-tight">
-                <span className="block bg-gradient-to-r from-foreground to-foreground/60 bg-clip-text text-transparent">
-                  Creative
-                </span>
-                <span className="block bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent mt-2">
-                  Marketplace
-                </span>
-              </h1>
-              <p className="text-muted-foreground mt-3">Web Development, Graphics, Digital Marketing & More</p>
-            </div>
-
-            {/* Cart Icon */}
-            <button
-              onClick={() => setShowCartPreview(true)}
-              className="relative p-4 rounded-2xl bg-card border border-border hover:bg-accent/50 transition-all group shadow-sm"
-            >
-              <ShoppingCart className="w-6 h-6 text-foreground" />
-              {cart.length > 0 && (
-                <span className="absolute -top-2 -right-2 bg-primary text-primary-foreground w-6 h-6 rounded-full text-xs flex items-center justify-center font-bold">
-                  {cart.length}
-                </span>
-              )}
-              <div className="absolute bottom-full right-0 mb-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                <div className="bg-popover text-popover-foreground shadow-md px-3 py-2 rounded-lg text-sm whitespace-nowrap border border-border">
-                  View Cart (${cartTotal})
-                </div>
-              </div>
-            </button>
-          </div>
-
-          {/* Search Bar */}
-          <div className="relative max-w-2xl mx-auto mb-8">
-            <div className="relative">
-              <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-muted-foreground" />
-              <input
-                type="text"
-                placeholder="Search products, services, or categories..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-12 pr-4 py-4 bg-card border border-border rounded-2xl text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all shadow-sm"
-              />
-              {searchQuery && (
-                <button
-                  onClick={() => setSearchQuery('')}
-                  className="absolute right-4 top-1/2 transform -translate-y-1/2"
-                >
-                  <X className="w-5 h-5 text-muted-foreground hover:text-foreground" />
-                </button>
-              )}
-            </div>
-          </div>
+        <header className="text-center mb-16 slide-in-up">
+          <p className="text-sm tracking-widest uppercase text-white/70 mb-4">
+            {isGeoLoading ? 'Loading Location...' : `Showing Prices for ${countryCode === 'BD' ? 'Bangladesh' : 'Global'}`}
+          </p>
+          <h1 className="text-5xl md:text-6xl font-bold leading-tight">
+            <span className="block bg-gradient-to-r from-white to-white/80 bg-clip-text text-transparent">
+              Digital Store
+            </span>
+            <span className="block bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent mt-2">
+              For Creators
+            </span>
+          </h1>
         </header>
 
-        {/* ==================== CATEGORIES & FILTERS ==================== */}
-        <div className="mb-12">
-          <div className="flex flex-wrap gap-4 mb-8">
-            {categories.map((category) => (
+
+        {/* CART & FILTERS BAR */}
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
+          <div className="flex gap-2 overflow-x-auto pb-2 noscrollbar">
+            {categories.map(category => (
               <button
                 key={category.id}
                 onClick={() => setSelectedCategory(category.id)}
-                className={`px-6 py-3 rounded-xl border transition-all ${selectedCategory === category.id
-                  ? 'bg-primary text-primary-foreground border-primary'
-                  : 'bg-card border-border hover:bg-accent'
+                className={`px-4 py-2 rounded-full text-sm font-medium transition-all whitespace-nowrap ${selectedCategory === category.id
+                  ? 'bg-white text-black'
+                  : 'bg-white/10 text-white hover:bg-white/20'
                   }`}
               >
-                <span className="font-semibold">{category.name}</span>
-                <span className="ml-2 text-sm opacity-70">({category.count})</span>
+                {category.name}
               </button>
             ))}
           </div>
 
-          <div className="flex items-center justify-between mb-8">
-            <div className="text-muted-foreground">
-              Showing <span className="text-foreground font-bold">{sortedProducts.length}</span> products
+          <div className="flex items-center gap-4 ml-auto">
+            {/* Search */}
+            <div className="relative hidden md:block">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/50" />
+              <input
+                type="text"
+                placeholder="Search products..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-9 pr-4 py-2 bg-white/5 border border-white/10 rounded-full text-sm focus:outline-none focus:border-white/30 w-64 transition-all"
+              />
             </div>
 
-            <div className="flex items-center gap-4">
-              <span className="text-muted-foreground">Sort by:</span>
-              <select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as SortOption)}
-                className="bg-card border border-border rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary/20"
-              >
-                <option value="featured">Featured</option>
-                <option value="price-low">Price: Low to High</option>
-                <option value="price-high">Price: High to Low</option>
-                <option value="rating">Rating</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        {/* ==================== PRODUCTS GRID ==================== */}
-        <div className="mb-20">
-          {sortedProducts.length > 0 ? (
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 stagger-animation">
-              {sortedProducts.map((product) => (
-                <div
-                  key={product.id}
-                  className="group relative bg-card rounded-2xl overflow-hidden border border-border hover:border-primary/50 transition-all hover:shadow-xl hover:-translate-y-1"
-                >
-                  {/* Product Image */}
-                  <div className="relative aspect-square overflow-hidden bg-muted">
-                    <img
-                      src={product.image}
-                      alt={product.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-
-                    {/* Wishlist Button */}
-                    <button
-                      onClick={() => toggleWishlist(product.id)}
-                      className="absolute top-4 right-4 p-2 bg-background/80 backdrop-blur-sm rounded-lg hover:bg-background transition-all shadow-sm"
-                    >
-                      <Heart className={`w-5 h-5 ${wishlist.includes(product.id) ? 'fill-primary text-primary' : 'text-foreground'
-                        }`} />
-                    </button>
-
-                    {/* Tags */}
-                    <div className="absolute top-4 left-4 flex flex-col gap-2">
-                      {product.tags.map((tag, idx) => (
-                        <span key={idx} className="px-3 py-1 bg-background/90 backdrop-blur-sm text-foreground text-xs font-bold rounded-full shadow-sm">
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Product Info */}
-                  <div className="p-5">
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-sm text-muted-foreground">{product.category}</span>
-                      <div className="flex items-center gap-1">
-                        <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
-                        <span className="text-sm font-bold text-foreground">{product.rating}</span>
-                      </div>
-                    </div>
-
-                    <h3 className="font-bold text-lg mb-2 line-clamp-1 text-foreground">{product.name}</h3>
-                    <p className="text-muted-foreground text-sm mb-4 line-clamp-2">{product.description}</p>
-
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <div className="text-2xl font-bold text-foreground">${product.price}</div>
-                        {product.originalPrice && (
-                          <div className="text-sm text-muted-foreground line-through">${product.originalPrice}</div>
-                        )}
-                      </div>
-
-                      <button
-                        onClick={() => addToCart(product)}
-                        disabled={!product.inStock}
-                        className={`px-4 py-2 rounded-lg font-medium transition-all ${product.inStock
-                          ? 'bg-primary text-primary-foreground hover:bg-primary/90'
-                          : 'bg-muted text-muted-foreground cursor-not-allowed'
-                          }`}
-                      >
-                        {product.inStock ? 'Add' : 'Stock'}
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="text-center py-20">
-              <div className="text-6xl mb-6">🛒</div>
-              <h3 className="text-2xl font-bold mb-4">No products found</h3>
-              <p className="text-muted-foreground mb-8">Try adjusting your search or filter criteria</p>
-              <button
-                onClick={() => {
-                  setSearchQuery('');
-                  setSelectedCategory('all');
-                }}
-                className="px-6 py-3 bg-secondary hover:bg-secondary/80 rounded-xl transition-all"
-              >
-                Reset Filters
-              </button>
-            </div>
-          )}
-        </div>
-
-        {/* ==================== CART PREVIEW MODAL ==================== */}
-        {showCartPreview && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            <div
-              className="absolute inset-0 bg-background/80 backdrop-blur-sm"
-              onClick={() => setShowCartPreview(false)}
-            />
-
-            <div className="relative w-full max-w-md bg-card border border-border rounded-3xl overflow-hidden scale-in shadow-2xl">
-              <div className="p-6">
-                <div className="flex items-center justify-between mb-6">
-                  <h3 className="text-2xl font-bold">Your Cart</h3>
-                  <button
-                    onClick={() => setShowCartPreview(false)}
-                    className="p-2 hover:bg-accent rounded-xl"
-                  >
-                    <X className="w-5 h-5" />
-                  </button>
-                </div>
-
-                {cart.length === 0 ? (
-                  <div className="text-center py-12">
-                    <ShoppingBag className="w-16 h-16 mx-auto mb-4 text-muted-foreground/30" />
-                    <p className="text-muted-foreground">Your cart is empty</p>
-                  </div>
-                ) : (
-                  <>
-                    <div className="space-y-4 mb-6 max-h-96 overflow-y-auto">
-                      {cart.map((item) => (
-                        <div key={item.id} className="flex items-center gap-4 p-4 rounded-xl bg-accent/50">
-                          <img
-                            src={item.image}
-                            alt={item.name}
-                            className="w-16 h-16 rounded-lg object-cover"
-                          />
-                          <div className="flex-1">
-                            <h4 className="font-semibold line-clamp-1">{item.name}</h4>
-                            <div className="flex items-center justify-between mt-2">
-                              <div className="flex items-center gap-2">
-                                <button
-                                  onClick={() => updateQuantity(item.id, -1)}
-                                  className="w-6 h-6 flex items-center justify-center bg-background rounded border border-border hover:bg-accent"
-                                >
-                                  <Minus className="w-3 h-3" />
-                                </button>
-                                <span className="text-sm">{item.quantity}</span>
-                                <button
-                                  onClick={() => updateQuantity(item.id, 1)}
-                                  className="w-6 h-6 flex items-center justify-center bg-background rounded border border-border hover:bg-accent"
-                                >
-                                  <Plus className="w-3 h-3" />
-                                </button>
-                              </div>
-                              <div className="font-bold">${item.price * item.quantity}</div>
-                            </div>
-                          </div>
-                          <button
-                            onClick={() => removeFromCart(item.id)}
-                            className="p-2 hover:bg-background rounded-lg text-muted-foreground hover:text-foreground"
-                          >
-                            <X className="w-4 h-4" />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-
-                    <div className="border-t border-border pt-6">
-                      <div className="flex justify-between items-center mb-6">
-                        <span className="text-muted-foreground">Total</span>
-                        <span className="text-2xl font-bold">${cartTotal}</span>
-                      </div>
-
-                      <button className="w-full py-4 bg-primary text-primary-foreground font-bold rounded-xl hover:bg-primary/90 transition-all">
-                        Proceed to Checkout
-                      </button>
-                    </div>
-                  </>
-                )}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* ==================== BENEFITS SECTION ==================== */}
-        <div className="bg-card rounded-3xl p-8 border border-border mb-12 shadow-sm">
-          <h2 className="text-3xl font-bold text-center mb-10">Why Shop With Us</h2>
-
-          <div className="grid md:grid-cols-4 gap-6">
-            {[
-              { icon: Package, title: "Digital Delivery", desc: "Instant download after purchase" },
-              { icon: Shield, title: "Secure Payments", desc: "100% secure & encrypted" },
-              { icon: RefreshCw, title: "30-Day Updates", desc: "Free updates for 30 days" },
-              { icon: Truck, title: "Premium Support", desc: "24/7 customer support" },
-            ].map((benefit, index) => (
-              <div key={index} className="text-center group">
-                <div className="w-14 h-14 mx-auto rounded-full bg-primary/10 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                  <benefit.icon className="w-7 h-7 text-primary" />
-                </div>
-                <div className="text-lg font-semibold mb-2">{benefit.title}</div>
-                <div className="text-sm text-muted-foreground">{benefit.desc}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* ==================== CTA SECTION ==================== */}
-        <div className="text-center">
-          <div className="relative bg-primary/5 rounded-3xl p-12 border border-primary/10 overflow-hidden">
-            {/* Animated background pattern */}
-            <div className="absolute inset-0 opacity-10">
-              <div className="absolute inset-0" style={{
-                backgroundImage: `radial-gradient(circle at 25% 25%, currentColor 1px, transparent 1px)`,
-                backgroundSize: '50px 50px'
-              }} />
-            </div>
-
-            <h2 className="text-4xl font-bold mb-6 relative z-10 text-foreground">
-              Ready to Elevate Your Business?
-            </h2>
-            <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto relative z-10">
-              Get premium digital products that drive results
-            </p>
-            <button className="px-12 py-4 bg-primary text-primary-foreground font-bold rounded-full hover:bg-primary/90 transition-all transform hover:scale-105 shadow-xl relative z-10">
-              Browse All Products
+            {/* Cart Toggle */}
+            <button
+              onClick={() => setShowCartPreview(!showCartPreview)}
+              className="relative p-3 bg-white/10 rounded-full hover:bg-white/20 transition-all group"
+            >
+              <ShoppingBag className="w-5 h-5 group-hover:scale-110 transition-transform" />
+              {cartItems.length > 0 && (
+                <span className="absolute -top-1 -right-1 w-5 h-5 bg-blue-500 text-white text-xs flex items-center justify-center rounded-full font-bold">
+                  {cartItems.reduce((acc: number, item: any) => acc + item.quantity, 0)}
+                </span>
+              )}
             </button>
           </div>
         </div>
+
+        {/* PRODUCTS GRID */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {sortedProducts.map((product, index) => (
+            <div
+              key={product.id}
+              className="group relative bg-white/5 border border-white/10 rounded-2xl overflow-hidden hover:bg-white/10 transition-all hover:-translate-y-1 duration-300"
+              style={{ animationDelay: `${index * 0.1}s` }}
+            >
+              {/* Image */}
+              <div className="aspect-square overflow-hidden bg-gray-800">
+                <img
+                  src={product.image}
+                  alt={product.name}
+                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                />
+                {/* Overlay Actions */}
+                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                  <button
+                    onClick={(e) => handleAddToCart(e, product)}
+                    className="p-3 bg-white text-black rounded-full hover:scale-110 transition-transform"
+                    title="Add to Cart"
+                  >
+                    <Plus className="w-5 h-5" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Content */}
+              <div className="p-4">
+                <div className="flex justify-between items-start mb-2">
+                  <div>
+                    <h3 className="font-semibold text-lg line-clamp-1 group-hover:text-blue-400 transition-colors">
+                      {product.name}
+                    </h3>
+                    <p className="text-sm text-white/50 capitalize">{product.category}</p>
+                  </div>
+                  <div className="flex items-center gap-1 text-yellow-500 text-xs font-bold bg-yellow-500/10 px-2 py-1 rounded-full">
+                    <Star className="w-3 h-3 fill-current" />
+                    {product.rating}
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between mt-4">
+                  <div className="flex flex-col">
+                    <span className="text-white/40 text-xs line-through">
+                      {symbol}{currency === 'BDT' ? (product.priceBDT && (product.priceBDT * 1.2).toFixed(0)) : product.originalPrice}
+                    </span>
+                    <span className="text-xl font-bold text-white">
+                      {symbol}{currency === 'BDT' ? product.priceBDT : product.price}
+                    </span>
+                  </div>
+                  <button
+                    onClick={(e) => handleAddToCart(e, product)}
+                    className={`relative z-20 px-4 py-2 rounded-full text-xs font-bold transition-all ${product.inStock
+                      ? 'bg-white/10 hover:bg-white text-white hover:text-black border border-white/20'
+                      : 'bg-red-500/10 text-red-500 cursor-not-allowed'
+                      }`}
+                    disabled={!product.inStock}
+                  >
+                    {product.inStock ? 'Add' : 'Sold Out'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
+
+      {/* CART SIDEBAR / PREVIEW */}
+      {showCartPreview && (
+        <div className="fixed inset-y-0 right-0 w-full sm:w-96 bg-gray-900 border-l border-white/10 shadow-2xl z-50 p-6 flex flex-col transform transition-transform duration-300">
+          <div className="flex items-center justify-between mb-6">
+            <h2 className="text-2xl font-bold flex items-center gap-2">
+              <ShoppingBag className="w-6 h-6" />
+              Your Cart
+            </h2>
+            <button onClick={() => setShowCartPreview(false)} className="p-2 hover:bg-white/10 rounded-full">
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+
+          <div className="flex-1 overflow-y-auto space-y-4 noscrollbar">
+            {cartItems.length === 0 ? (
+              <div className="flex flex-col items-center justify-center h-64 text-white/30">
+                <ShoppingBag className="w-16 h-16 mb-4 opacity-20" />
+                <p>Your cart is empty</p>
+              </div>
+            ) : (
+              cartItems.map((item: any) => (
+                <div key={item.id} className="flex gap-4 p-4 bg-white/5 rounded-xl border border-white/5">
+                  <div className="w-20 h-20 bg-gray-800 rounded-lg overflow-hidden flex-shrink-0">
+                    <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <h4 className="font-medium truncate">{item.name}</h4>
+                    <p className="text-sm text-white/50">
+                      {symbol}{currency === 'BDT' && item.priceBDT ? item.priceBDT : item.price}
+                    </p>
+
+                    <div className="flex items-center gap-3 mt-3">
+                      <div className="flex items-center bg-black/30 rounded-full p-1 border border-white/10">
+                        <button
+                          onClick={() => handleUpdateQuantity(item.id, item.quantity - 1)}
+                          className="p-1 hover:bg-white/10 rounded-full disabled:opacity-30"
+                          disabled={item.quantity <= 1}
+                        >
+                          <Minus className="w-3 h-3" />
+                        </button>
+                        <span className="text-xs font-mono w-6 text-center">{item.quantity}</span>
+                        <button
+                          onClick={() => handleUpdateQuantity(item.id, item.quantity + 1)}
+                          className="p-1 hover:bg-white/10 rounded-full"
+                        >
+                          <Plus className="w-3 h-3" />
+                        </button>
+                      </div>
+                      <button
+                        onClick={() => handleRemoveFromCart(item.id)}
+                        className="text-red-400 hover:text-red-300 text-xs ml-auto"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+
+          <div className="mt-6 pt-6 border-t border-white/10">
+            <div className="flex justify-between items-center mb-6">
+              <span className="text-white/50">Total</span>
+              <span className="text-3xl font-bold">{symbol}{cartTotal.toFixed(2)}</span>
+            </div>
+            <button
+              onClick={handleProceedToPayment}
+              disabled={cartItems.length === 0}
+              className="w-full py-4 bg-white text-black font-bold rounded-xl hover:bg-gray-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            >
+              {currency === 'BDT' ? 'Pay with SSLCommerz' : 'Proceed to Checkout'}
+              <ArrowRight className="w-4 h-4" />
+            </button>
+            {currency === 'BDT' && (
+              <p className="text-xs text-white/30 text-center mt-2">
+                Secure payment via SSLCommerz
+              </p>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* PAYMENT MODAL */}
+      <PaymentModal
+        open={isPaymentModalOpen}
+        onOpenChange={setIsPaymentModalOpen}
+        amount={cartTotal}
+        productName={`Cart (${cartItems.length} items)`}
+        onPaymentSuccess={handlePaymentSuccess}
+      />
+
     </div>
   );
 };

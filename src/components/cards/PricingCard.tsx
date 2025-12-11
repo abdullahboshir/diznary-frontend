@@ -36,13 +36,12 @@ const PricingCard = ({
 }: PricingCardProps) => {
   return (
     <div
-      className={`relative overflow-hidden transition-all duration-300 hover:shadow-xl rounded-2xl p-2 ${
-        popular
-          ? "border-2 border-primary scale-105 bg-gradient-to-br from-primary/5 to-primary/10 shadow-lg"
-          : "border border-gray-200"
-      }`}
+      className={`relative overflow-hidden transition-all duration-300 hover:shadow-2xl hover:shadow-purple-500/20 rounded-2xl p-2 ${popular
+        ? "border-2 border-purple-500 scale-105 bg-gradient-to-br from-purple-900/20 to-purple-500/10 shadow-lg shadow-purple-500/30"
+        : "border border-gray-700 bg-gray-900/50"
+        }`}
     >
-     
+
       {popular && (
         <div className="absolute top-4 right-4">
           <Badge className="bg-gradient-to-r from-purple-900 to-purple-500 text-white px-3 py-1">
@@ -52,31 +51,30 @@ const PricingCard = ({
         </div>
       )}
 
-      <div className="bg-black text-white rounded-lg p-3 mb-3">
+      <div className="bg-gradient-to-br from-gray-800 to-gray-900 text-white rounded-lg p-3 mb-3 border border-gray-700">
         <CardHeader className="text-center pb-4">
           <div className="flex justify-center mb-1">
             <div
-              className={`p-3 rounded-full ${
-                popular ? "bg-gray-700 text-white" : "bg-gray-100 text-gray-700"
-              }`}
+              className={`p-3 rounded-full ${popular ? "bg-purple-600 text-white" : "bg-gray-700 text-gray-200"
+                }`}
             >
               <Icon className="w-6 h-6" />
             </div>
           </div>
-          <CardTitle className="text-xl font-bold">{title}</CardTitle>
-          <p className="text-gray-400 text-sm mt-2">{description}</p>
+          <CardTitle className="text-xl font-bold text-white">{title}</CardTitle>
+          <p className="text-gray-300 text-sm mt-2">{description}</p>
         </CardHeader>
 
         <div className="text-center">
           <div className="flex items-baseline justify-center gap-2">
-            <span className="text-3xl font-bold text-chart-4">${price}</span>
+            <span className="text-3xl font-bold text-purple-400">${price}</span>
             {originalPrice && (
               <span className="text-lg text-red-400 line-through">
                 ${originalPrice}
               </span>
             )}
           </div>
-          <p className="text-sm text-gray-400 mt-1">{duration}</p>
+          <p className="text-sm text-gray-300 mt-1">{duration}</p>
         </div>
       </div>
 
@@ -87,18 +85,17 @@ const PricingCard = ({
             <div key={index} className="flex items-start gap-3 text-sm">
               {feature.included ? (
                 <Check
-                  className={`w-4 h-4 mt-0.5 flex-shrink-0 ${
-                    popular ? "text-green-600" : "text-gray-600"
-                  }`}
+                  className={`w-4 h-4 mt-0.5 flex-shrink-0 ${popular ? "text-green-400" : "text-green-500"
+                    }`}
                 />
               ) : (
-                <X className="w-4 h-4 mt-0.5 flex-shrink-0 text-gray-400" />
+                <X className="w-4 h-4 mt-0.5 flex-shrink-0 text-gray-600" />
               )}
               <span
                 className={
                   feature.included
-                    ? "text-gray-700"
-                    : "text-gray-400 line-through"
+                    ? "text-gray-200"
+                    : "text-gray-500 line-through"
                 }
               >
                 {feature.text}
@@ -109,11 +106,10 @@ const PricingCard = ({
 
         {/* CTA Button */}
         <Button
-          className={`w-full ${
-            popular
-              ? "bg-primary hover:bg-primary/90"
-              : "bg-gray-900 hover:bg-gray-800"
-          } text-white`}
+          className={`w-full ${popular
+            ? "bg-gradient-to-r from-purple-600 to-purple-500 hover:from-purple-500 hover:to-purple-400"
+            : "bg-gradient-to-r from-gray-700 to-gray-600 hover:from-gray-600 hover:to-gray-500"
+            } text-white font-semibold shadow-lg hover:shadow-xl transition-all`}
           size="lg"
           onClick={onSelect}
         >
@@ -123,7 +119,7 @@ const PricingCard = ({
 
         {/* Guarantee Badge */}
         <div className="text-center">
-          <Badge variant="outline" className="text-xs">
+          <Badge variant="outline" className="text-xs border-gray-600 text-gray-300 hover:bg-gray-800">
             <Sparkles className="w-3 h-3 mr-1" />
             100% Satisfaction Guarantee
           </Badge>

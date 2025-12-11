@@ -3,17 +3,19 @@
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { drawerItems } from "@/config/drawerItems";
+import { drawerItems } from "@/utils/drawerItems";
 import SidebarItem from "./SidebarItems";
+import { getUserInfo } from "@/services/auth/authService";
 
 
 const SideBar = ({ onItemClick }: { onItemClick?: () => void }) => {
-  const [userRole, setUserRole] = useState("");
+  const [userRole, setUserRole] = useState("admin");
 
   useEffect(() => {
-    // const { role } = getUserInfo() as any;
-    const role = 'superAdmin';
-    setUserRole(role);
+    const userInfo = getUserInfo() as any;
+    if (userInfo && userInfo.role) {
+      setUserRole(userInfo.role);
+    }
   }, []);
 
   return (
@@ -21,7 +23,7 @@ const SideBar = ({ onItemClick }: { onItemClick?: () => void }) => {
       {/* Logo Section */}
       <div className="flex-shrink-0 px-6 py-4 border-b">
         <Link
-          href={userRole === "student" ? "/" : "/dining"}
+          href="/dashboard"
           className="flex items-center gap-3"
           onClick={onItemClick}
         >
@@ -35,7 +37,7 @@ const SideBar = ({ onItemClick }: { onItemClick?: () => void }) => {
             />
           </div>
           <div className="flex flex-col">
-            <h1 className="text-lg font-semibold tracking-tight">Hall Management</h1>
+            <h1 className="text-lg font-semibold tracking-tight">Diznary</h1>
             <span className="text-xs text-muted-foreground">Admin Portal</span>
           </div>
         </Link>
@@ -45,9 +47,9 @@ const SideBar = ({ onItemClick }: { onItemClick?: () => void }) => {
       <nav className="flex-1 px-3 py-4 overflow-y-auto">
         <ul className="space-y-1">
           {drawerItems(userRole as any).map((item, index) => (
-            <SidebarItem 
-              key={index} 
-              item={item} 
+            <SidebarItem
+              key={index}
+              item={item}
               onItemClick={onItemClick}
             />
           ))}
@@ -57,7 +59,7 @@ const SideBar = ({ onItemClick }: { onItemClick?: () => void }) => {
       {/* Footer Section (optional) */}
       <div className="flex-shrink-0 p-4 border-t">
         <div className="text-xs text-muted-foreground text-center">
-          © {new Date().getFullYear()} Hall Management
+          © {new Date().getFullYear()} Diznary
         </div>
       </div>
     </div>

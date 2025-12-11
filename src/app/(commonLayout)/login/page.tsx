@@ -9,9 +9,9 @@ import Link from "next/link";
 import Swal from "sweetalert2";
 import FormWrapper from "@/components/form/FormWrapper";
 import InputField from "@/components/form/InputField";
-import loginImg from "../../../../public/images/login/fresh-cucumber-slices-garnished-with-green-herbs-arranged-in-a-bowl-perfect-for-healthy-meals-and-recipes-photo.jpeg";
+import loginImg from "../../../../public/images/hero/hero-img.png";
 import logo from "../../../../public/images/logo.png";
-import { Login } from "@/services/auth/authService";
+import { Login, Register } from "@/services/auth/authService";
 // import Spinner from "@/components/ui/spinner";
 
 const LoginForm = () => {
@@ -25,23 +25,60 @@ const LoginForm = () => {
   const handleLogin = async (data: any) => {
     try {
       setIsLoading(true);
+      setLoginError(""); // Clear previous errors
 
-      const res = await Login(data);
+      if (isLoggedin) {
+        // Login Logic
+        const loginPayload = {
+          email: data.email,
+          password: data.password
+        };
+        const res = await Login(loginPayload);
+        setIsLoading(false);
 
-      setIsLoading(false);
-      setLoginError(res?.error);
+        if (res?.accessToken) {
+          router.push("/");
+          Swal.fire({
+            position: "top-end",
+            icon: "success",
+            title: "Logged in successful",
+            showConfirmButton: false,
+            timer: 1500,
+          });
+        } else {
+          // Handle Login Error (NestJS standard error or Custom error)
+          setLoginError(res?.message || res?.error || "Login Failed");
+        }
+      } else {
+        // Register Logic
+        const res = await Register(data);
+        setIsLoading(false);
 
-      if (res?.data?.accessToken) {
-        router.push("/");
-        Swal.fire({
-          position: "top-end",
-          icon: "success",
-          title: "Logged in successful",
-          showConfirmButton: false,
-          timer: 1500,
-        });
+        // If registration is successful, we get a user object (with _id or id) without error/statusCode
+        // If failed, we get { statusCode, message, error }
+
+        if (res?._id || res?.id || res?.email) { // Simple check for user object
+          Swal.fire({
+            position: "center",
+            icon: "success",
+            title: "Registration successful!",
+            text: "Please login with your new account.",
+            showConfirmButton: true,
+          });
+          setIsLoggedin(true); // Switch to login view
+        } else {
+          // Handle Register Error
+          setLoginError(res?.message || res?.error || "Registration Failed");
+          Swal.fire({
+            icon: "error",
+            title: "Registration Failed",
+            text: res?.message || "Something went wrong",
+          });
+        }
       }
+
     } catch (error: any) {
+      setIsLoading(false);
       console.log("got adn errorrrrr", error);
       Swal.fire({
         icon: "error",
@@ -52,19 +89,19 @@ const LoginForm = () => {
   };
 
   return (
-    <div className="min-h-screen bg-base-200 flex items-center justify-center">
-      <div className="relative flex flex-col lg:flex-row shadow-2xl rounded-2xl w-[60vw] max-w-6xl overflow-hidden">
+    <div className="min-h-screen bg-base-200 flex items-center justify-center px-4">
+      <div className="relative flex flex-col lg:flex-row shadow-2xl rounded-2xl w-full sm:w-[90vw] lg:w-[60vw] max-w-6xl overflow-hidden">
         {/* Left Image Panel */}
-        <div className="w-full lg:w-1/2 relative">
+        <div className="w-full lg:w-1/2 relative h-64 lg:h-auto">
           <Image src={loginImg.src} fill alt="Tour" className="object-cover" />
           <div className="absolute inset-0 bg-black/50 p-3 flex flex-col justify-between text-white">
             <div>
               <Image src={logo.src} width={80} height={80} alt="Logo" />
             </div>
             <div className="text-center">
-              <h2 className="text-3xl font-bold">FruitScape</h2>
+              <h2 className="text-3xl font-bold">Diznary</h2>
               <p className="text-sm mt-2">
-                Fruits Original Prescription for Lifelong Health.
+                Transforming brands with premium design and cutting-edge technology.
               </p>
             </div>
             <div className="text-center">
@@ -74,12 +111,12 @@ const LoginForm = () => {
         </div>
 
         {/* Right Form Panel */}
-        <div className="w-full lg:w-1/2 bg-white p-8 space-y-3">
+        <div className="w-full lg:w-1/2 bg-white p-6 sm:p-8 space-y-3">
           {loginError && (
             <div>
               <p className="text-red-400 font-semibold text-xl">
                 {typeof loginError === "string" &&
-                loginError.includes("ENOTFOUND ")
+                  loginError.includes("ENOTFOUND ")
                   ? "Network loginError"
                   : loginError}
               </p>

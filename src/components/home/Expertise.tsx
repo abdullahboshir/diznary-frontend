@@ -77,7 +77,7 @@ const Expertise = () => {
     >
       <div className="px-4 md:px-6 relative w-full">
 
-        <div
+        {/* <div
           className="absolute top-0 right-0 h-16 lg:h-20 w-3/4 lg:w-1/2 bg-black z-10 hidden rotate-180 scale-x-[1] lg:block"
           style={{ clipPath: "polygon(0 0, 75% 0, 100% 100%, 0% 100%)" }}
         >
@@ -91,9 +91,9 @@ const Expertise = () => {
               <span>PulseDev</span>
             </div>
           </div>
-        </div>
+        </div> */}
 
-        <h1 className="text-4xl md:text-6xl font-bold mb-20 mt-16 text-center md:text-left md:ml-20">Our Expertise</h1>
+        <h1 className="text-4xl md:text-6xl font-bold mb-20 mt-16 text-center md:text-left md:ml-20 text-purple-600">Our Expertise</h1>
 
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">

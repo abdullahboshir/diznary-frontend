@@ -45,7 +45,7 @@ export default function Navbar() {
                     : "bg-transparent py-3"
             )}
         >
-            <div className="container mx-auto px-4 lg:px-0 md:px-6 flex items-center justify-between">
+            <div className="container relative mx-auto px-6 md:px-12 lg:px-20 flex items-center justify-between">
                 {/* Logo */}
                 <Link href="/" className="flex items-center gap-2 z-50">
                     <Image
@@ -57,8 +57,8 @@ export default function Navbar() {
                     />
                 </Link>
 
-                {/* Desktop Nav */}
-                <nav className="hidden md:flex items-center gap-8 ml-auto mr-8">
+                {/* Desktop Nav - Absolute Centered */}
+                <nav className="hidden md:flex items-center gap-8 absolute left-1/2 -translate-x-1/2">
                     {navItems.map((item) => (
                         <Link
                             key={item.href}

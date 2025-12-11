@@ -2,10 +2,9 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { ThemeProvider } from "next-themes";
-// import Container from "@/components/layout/Container";
 import Providers from "@/lib/providers/Providers";
-// import Header from "@/components/layout/Header";
-// import Footer from "@/components/layout/Footer";
+import SmoothScrollProvider from "@/components/common/SmoothScrollProvider";
+import { Toaster } from "@/components/ui/sonner";
 
 const glatic = localFont({
   src: [
@@ -63,9 +62,12 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <Providers>
-            <div className="mx-auto max-w-[1920px] w-full min-h-screen bg-background shadow-2xl relative overflow-x-hidden">
-              {children}
-            </div>
+            <SmoothScrollProvider>
+              <div className="mx-auto max-w-[1920px] w-full min-h-screen bg-background shadow-2xl relative overflow-x-hidden">
+                {children}
+              </div>
+              <Toaster />
+            </SmoothScrollProvider>
           </Providers>
         </ThemeProvider>
       </body>

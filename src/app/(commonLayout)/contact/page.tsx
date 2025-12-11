@@ -6,8 +6,35 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
 import { MapPin, Phone, Mail, Clock, Send } from "lucide-react";
 import { motion } from "framer-motion";
+import { useForm } from "react-hook-form";
+import { toast } from "sonner";
+import { sendContactMessage } from "@/services/contactService";
 
 export default function ContactPage() {
+    const {
+        register,
+        handleSubmit,
+        reset,
+        formState: { errors, isSubmitting },
+    } = useForm();
+
+    const onSubmit = async (data: any) => {
+        try {
+            const payload = {
+                name: `${data.firstName} ${data.lastName}`,
+                email: data.email,
+                subject: data.subject,
+                message: data.message,
+            };
+            await sendContactMessage(payload);
+            toast.success("Message sent successfully!");
+            reset();
+        } catch (error: any) {
+            console.error(error);
+            toast.error(error.message || "Failed to send message. Please try again.");
+        }
+    };
+
     return (
         <div className="min-h-screen bg-background">
             {/* Hero */}
@@ -55,7 +82,7 @@ export default function ContactPage() {
                             {/* Map */}
                             <div className="h-[300px] w-full rounded-2xl overflow-hidden border border-border bg-muted relative">
                                 <iframe
-                                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d14603.220199047976!2d90.39343714902166!3d23.79011166442654!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3755c7a0f4a8b7bd%3A0x6b8c9d8c9c9c9c9c!2sBanani%20Model%20Town%2C%20Dhaka!5e0!3m2!1sen!2sbd!4v1717585800000!5m2!1sen!2sbd"
+                                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d233668.3875567303!2d91.0371661649988!3d23.460655848247076!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x37547f249815015d%3A0x549a77e542115e7c!2sCumilla!5e0!3m2!1sen!2sbd"
                                     width="100%"
                                     height="100%"
                                     style={{ border: 0 }}
@@ -78,35 +105,61 @@ export default function ContactPage() {
                                     <h2 className="text-2xl font-bold mb-2">Send us a Message</h2>
                                     <p className="text-muted-foreground mb-8">Fill out the form below and we'll get back to you within 24 hours.</p>
 
-                                    <form className="space-y-6" onSubmit={(e) => e.preventDefault()}>
+                                    <form className="space-y-6" onSubmit={handleSubmit(onSubmit)}>
                                         <div className="grid sm:grid-cols-2 gap-4">
                                             <div className="space-y-2">
                                                 <label htmlFor="firstName" className="text-sm font-medium">First Name</label>
-                                                <Input id="firstName" placeholder="John" />
+                                                <Input
+                                                    id="firstName"
+                                                    placeholder="John"
+                                                    {...register("firstName", { required: true })}
+                                                    className={errors.firstName ? "border-red-500" : ""}
+                                                />
                                             </div>
                                             <div className="space-y-2">
                                                 <label htmlFor="lastName" className="text-sm font-medium">Last Name</label>
-                                                <Input id="lastName" placeholder="Doe" />
+                                                <Input
+                                                    id="lastName"
+                                                    placeholder="Doe"
+                                                    {...register("lastName", { required: true })}
+                                                    className={errors.lastName ? "border-red-500" : ""}
+                                                />
                                             </div>
                                         </div>
 
                                         <div className="space-y-2">
                                             <label htmlFor="email" className="text-sm font-medium">Email</label>
-                                            <Input id="email" type="email" placeholder="john@example.com" />
+                                            <Input
+                                                id="email"
+                                                type="email"
+                                                placeholder="john@example.com"
+                                                {...register("email", { required: true, pattern: /^\S+@\S+$/i })}
+                                                className={errors.email ? "border-red-500" : ""}
+                                            />
                                         </div>
 
                                         <div className="space-y-2">
                                             <label htmlFor="subject" className="text-sm font-medium">Subject</label>
-                                            <Input id="subject" placeholder="Project Inquiry" />
+                                            <Input
+                                                id="subject"
+                                                placeholder="Project Inquiry"
+                                                {...register("subject", { required: true })}
+                                                className={errors.subject ? "border-red-500" : ""}
+                                            />
                                         </div>
 
                                         <div className="space-y-2">
                                             <label htmlFor="message" className="text-sm font-medium">Message</label>
-                                            <Textarea id="message" placeholder="Tell us about your project..." className="min-h-[150px]" />
+                                            <Textarea
+                                                id="message"
+                                                placeholder="Tell us about your project..."
+                                                className={`min-h-[150px] ${errors.message ? "border-red-500" : ""}`}
+                                                {...register("message", { required: true })}
+                                            />
                                         </div>
 
-                                        <Button type="submit" className="w-full text-lg h-12 gap-2">
-                                            Send Message <Send size={18} />
+                                        <Button disabled={isSubmitting} type="submit" className="w-full text-lg h-12 gap-2">
+                                            {isSubmitting ? "Sending..." : "Send Message"} <Send size={18} />
                                         </Button>
                                     </form>
                                 </CardContent>

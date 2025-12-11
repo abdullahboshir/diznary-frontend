@@ -23,96 +23,78 @@ export const drawerItems = (role: TUserRole): DrawerItem[] => {
   const defaultMenu: DrawerItem[] = [
     {
       title: "Notifications",
-      path: `${role}/notifications`,
+      path: `notifications`,
       icon: Bell,
     },
     {
       title: "Profile",
-      path: `${role}/profile`,
+      path: `profile`,
       icon: User,
     },
     {
       title: "Change Password",
-      path: `${role}/change-password`,
+      path: `change-password`,
       icon: Key,
     },
     {
-      title: "Dining Report",
-      path: `${role}/dining-report`,
-      icon: FileText,
-    },
-    {
       title: "Support / Help",
-      path: `${role}/support`,
+      path: `support`,
       icon: HelpCircle,
     },
   ];
 
-  const adminSharedMenus: DrawerItem[] = [
+  // Admin/SuperAdmin Agency Menus
+  const agencyAdminMenus: DrawerItem[] = [
     {
-      title: "Admin",
-      path: `${role}/admin`,
+      title: "Dashboard",
+      path: ``, // Empty path for /dashboard
       icon: Shield,
     },
     {
-      title: "Manager",
-      path: `${role}/manager`,
+      title: "Products",
+      path: `products`,
+      icon: Warehouse,
+    },
+    {
+      title: "Orders",
+      path: `orders`,
+      icon: ClipboardList,
+    },
+    {
+      title: "Departments",
+      path: `departments`,
       icon: Users,
     },
     {
-      title: "Moderator",
-      path: `${role}/moderator`,
-      icon: UserCog,
+      title: "Categories",
+      path: `categories`,
+      icon: FileText,
     },
     {
-      title: "Student",
-      path: `${role}/student`,
+      title: "Customers",
+      path: `customer`,
       icon: UserPlus,
-    },
-    {
-      title: "Dining",
-      path: `${role}/dining`,
-      icon: Utensils,
-    },
-    {
-      title: "Notices",
-      path: `${role}/notice`,
-      icon: Megaphone,
     },
   ];
 
   switch (role) {
     case USER_ROLE.superAdmin:
-      roleMenus.push(...adminSharedMenus);
-      roleMenus.push(
-        {
-          title: "Hall",
-          path: `${role}/hall`,
-          icon: Warehouse,
-        },
-        {
-          title: "Audit Logs",
-          path: `${role}/audit-logs`,
-          icon: ClipboardList,
-        }
-      );
-      break;
-
     case USER_ROLE.admin:
-      roleMenus.push(...adminSharedMenus);
+      roleMenus.push(...agencyAdminMenus);
       break;
 
     case USER_ROLE.manager:
+      // Manager might have limited access
       roleMenus.push(
         {
-          title: "Dining",
-          path: `${role}/dining`,
-          icon: Utensils,
+          title: "Products",
+          path: `products`,
+          icon: Warehouse,
         },
         {
-          title: "Daily Reports",
-          path: `${role}/daily-reports`,
-          icon: FileText,
+          title: "Orders",
+          path: `orders`,
+          icon: ClipboardList,
         }
       );
       break;
@@ -120,14 +102,9 @@ export const drawerItems = (role: TUserRole): DrawerItem[] => {
     case USER_ROLE.customer:
       roleMenus.push(
         {
-          title: "My Meals",
-          path: `${role}/my-meals`,
-          icon: Utensils,
-        },
-        {
-          title: "Payment History",
-          path: `${role}/payment-history`,
-          icon: History,
+          title: "My Orders",
+          path: `orders`,
+          icon: ClipboardList,
         },
       );
       break;
